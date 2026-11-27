@@ -161,7 +161,7 @@ def _history_item(item: dict) -> dict:
     }
 
 
-def build_request_response(payload: dict) -> dict:
+def build_request_response(payload: dict, owner_email: str = "") -> dict:
     student_name = _clean(payload.get("student_name"))
     roll_number = _clean(payload.get("roll_number"))
     request_type = _clean(payload.get("request_type")) or "Document Approval Request"
@@ -174,6 +174,7 @@ def build_request_response(payload: dict) -> dict:
     item = {
         "request_id": request_id,
         "student_name": student_name,
+        "owner_email": _clean(owner_email).lower(),
         "roll_number": roll_number,
         "request_type": request_type,
         "priority": priority,
@@ -203,9 +204,11 @@ def build_request_response(payload: dict) -> dict:
     }
 
 
-def get_request_history(limit: int = 8) -> list[dict]:
+def get_request_history(owner_email: str, limit: int = 8) -> list[dict]:
     store = _load_store()
-    recent = list(reversed(store[-limit:]))
+    owner_email = _clean(owner_email).lower()
+    owned_requests = [item for item in store if item.get("owner_email", "").lower() == owner_email]
+    recent = list(reversed(owned_requests[-limit:]))
     return [_history_item(item) for item in recent]
 
 
@@ -222,7 +225,7 @@ def get_admin_requests() -> dict:
     return {"requests": items, "stats": stats}
 
 
-def update_request_status(request_id: str) -> dict:
+def update_request_status(request_id: str, owner_email: str) -> dict:
     request_id = _clean(request_id)
     if not request_id:
         raise ValueError("Missing request ID.")
@@ -230,6 +233,8 @@ def update_request_status(request_id: str) -> dict:
     store = _load_store()
     for item in reversed(store):
         if item.get("request_id") != request_id:
+            continue
+        if item.get("owner_email", "").lower() != _clean(owner_email).lower():
             continue
 
         current = item.get("status", "Submitted")

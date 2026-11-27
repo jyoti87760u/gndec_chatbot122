@@ -1,0 +1,172 @@
+[
+  {
+    "email": "student.auth.1791015839@gndec.ac.in",
+    "otp": "121322",
+    "purpose": "password_reset",
+    "created_at": "2026-10-03T08:23:59.897653+00:00"
+  },
+  {
+    "email": "otp.1791015845@gndec.ac.in",
+    "otp": "021328",
+    "created_at": "2026-10-03T08:24:05.482914+00:00"
+  },
+  {
+    "email": "student.auth.1791021665@gndec.ac.in",
+    "otp": "643606",
+    "purpose": "password_reset",
+    "created_at": "2026-10-03T10:01:06.081826+00:00"
+  },
+  {
+    "email": "otp.1791021683@gndec.ac.in",
+    "otp": "980055",
+    "created_at": "2026-10-03T10:01:23.853571+00:00"
+  },
+  {
+    "email": "otp.1791045908@gndec.ac.in",
+    "otp": "106041",
+    "created_at": "2026-10-03T16:45:09.380453+00:00"
+  },
+  {
+    "email": "student.auth.1791045983@gndec.ac.in",
+    "otp": "006799",
+    "purpose": "password_reset",
+    "created_at": "2026-10-03T16:46:24.146615+00:00"
+  },
+  {
+    "email": "prod.flow.1791046041@gndec.ac.in",
+    "otp": "848153",
+    "purpose": "password_reset",
+    "created_at": "2026-10-03T16:47:21.694105+00:00"
+  },
+  {
+    "email": "student.auth.1791047271@gndec.ac.in",
+    "otp": "159422",
+    "purpose": "password_reset",
+    "created_at": "2026-10-03T17:07:52.450536+00:00"
+  },
+  {
+    "email": "otp.1791047279@gndec.ac.in",
+    "otp": "890699",
+    "created_at": "2026-10-03T17:07:59.988740+00:00"
+  },
+  {
+    "email": "student.auth.1791048505@gndec.ac.in",
+    "otp": "305874",
+    "purpose": "password_reset",
+    "created_at": "2026-10-03T17:28:26.141024+00:00"
+  },
+  {
+    "email": "otp.1791048513@gndec.ac.in",
+    "otp": "532530",
+    "created_at": "2026-10-03T17:28:33.862322+00:00"
+  },
+  {
+    "email": "student.auth.1791119506@gndec.ac.in",
+    "otp": "405773",
+    "purpose": "password_reset",
+    "created_at": "2026-10-04T13:11:47.529970+00:00"
+  },
+  {
+    "email": "otp.1791119513@gndec.ac.in",
+    "otp": "863701",
+    "created_at": "2026-10-04T13:11:54.646562+00:00"
+  },
+  {
+    "email": "jyotikumar9669@gmail.com",
+    "otp": "301482",
+    "purpose": "password_reset",
+    "created_at": "2026-10-04T13:20:24.329141+00:00"
+  },
+  {
+    "email": "otp.1791120808@gndec.ac.in",
+    "otp": "423513",
+    "created_at": "2026-10-04T13:33:30.401086+00:00"
+  },
+  {
+    "email": "student.auth.1791120827@gndec.ac.in",
+    "otp": "861596",
+    "purpose": "password_reset",
+    "created_at": "2026-10-04T13:33:48.698870+00:00"
+  },
+  {
+    "email": "otp.1791122280@gndec.ac.in",
+    "otp": "358754",
+    "created_at": "2026-10-04T13:58:01.469284+00:00"
+  },
+  {
+    "email": "student.auth.1791122292@gndec.ac.in",
+    "otp": "300435",
+    "purpose": "password_reset",
+    "created_at": "2026-10-04T13:58:13.282395+00:00"
+  },
+  {
+    "email": "otp.1791223880@gndec.ac.in",
+    "otp": "352874",
+    "created_at": "2026-10-05T18:11:21.910474+00:00"
+  },
+  {
+    "email": "prod.flow.1791290171@gndec.ac.in",
+    "otp": "150891",
+    "purpose": "password_reset",
+    "created_at": "2026-10-06T12:36:12.158147+00:00"
+  },
+  {
+    "email": "prod.flow.1791308357@gndec.ac.in",
+    "otp": "442366",
+    "purpose": "password_reset",
+    "created_at": "2026-10-06T17:39:19.013463+00:00"
+  },
+  {
+    "email": "test_1791308876@gndec.ac.in",
+    "otp": "463988",
+    "purpose": "password_reset",
+    "created_at": "2026-10-06T17:47:56.540432+00:00"
+  },
+  {
+    "email": "test_1791309460@gndec.ac.in",
+    "otp": "060710",
+    "purpose": "password_reset",
+    "created_at": "2026-10-06T17:57:40.787883+00:00"
+  },
+  {
+    "email": "debug_user@gndec.ac.in",
+    "otp": "706291",
+    "purpose": "password_reset",
+    "created_at": "2026-10-06T18:04:30.922436+00:00"
+  },
+  {
+    "email": "prod.flow.1791309901@gndec.ac.in",
+    "otp": "697410",
+    "purpose": "password_reset",
+    "created_at": "2026-10-06T18:05:03.446539+00:00"
+  },
+  {
+    "email": "prod.flow.1791309959@gndec.ac.in",
+    "otp": "765552",
+    "purpose": "password_reset",
+    "created_at": "2026-10-06T18:05:59.352280+00:00"
+  },
+  {
+    "email": "prod.flow.1791310042@gndec.ac.in",
+    "otp": "986077",
+    "purpose": "password_reset",
+    "created_at": "2026-10-06T18:07:24.027498+00:00"
+  },
+  {
+    "email": "prod.flow.1795585382@gndec.ac.in",
+    "otp": "527975",
+    "purpose": "password_reset",
+    "created_at": "2026-11-25T05:43:03.236263+00:00"
+  },
+  {
+    "email": "otp.1795585523@gndec.ac.in",
+    "otp": "605245",
+    "created_at": "2026-11-25T05:45:23.627297+00:00"
+  },
+  {
+    "email": "student.auth.1795585872@gndec.ac.in",
+    "otp": "615734",
+    "purpose": "password_reset",
+    "created_at": "2026-11-25T05:51:13.258983+00:00"
+  }
+]

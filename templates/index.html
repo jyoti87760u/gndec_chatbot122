@@ -3,151 +3,1445 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GNDEC AI Helpdesk</title>
+  <title>AI Chatbot For College Helpdesk — Guru Nanak Dev Engineering College, Ludhiana</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=20261119_layout_fix" />
 </head>
 <body>
-  <div class="shell">
-    <div class="panel">
+  <!-- Dynamic 3D Interactive Ambient Canvas Background -->
+  <canvas id="ambient3dCanvas" class="ambient-3d-canvas" aria-hidden="true"></canvas>
+
+  <!-- ================= 1. LANDING / MODULE SELECTION PAGE ================= -->
+  <section id="moduleLanding" class="module-landing">
+    <div class="landing-container">
+      <header class="landing-brand">
+        <div class="gndec-crest" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 4L6 12V22C6 33.1 13.68 43.48 24 46C34.32 43.48 42 33.1 42 22V12L24 4Z" fill="url(#crestGrad)" stroke="rgba(255,255,255,0.35)" stroke-width="1.8"/>
+            <path d="M24 13L13 18.5L24 24L35 18.5L24 13Z" fill="#FFFFFF"/>
+            <path d="M17 21.8V28.5C17 31.2 20.13 33.5 24 33.5C27.87 33.5 31 31.2 31 28.5V21.8L24 25.3L17 21.8Z" fill="rgba(255,255,255,0.88)"/>
+            <defs>
+              <linearGradient id="crestGrad" x1="6" y1="4" x2="42" y2="46" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#3A86FF"/>
+                <stop offset="1" stop-color="#1E3A8A"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <p class="landing-kicker">Guru Nanak Dev Engineering College, Ludhiana</p>
+        <h1>AI Chatbot For College Helpdesk</h1>
+        <p class="landing-subtitle">Your AI-powered assistant for academics, student services and campus information.</p>
+      </header>
+
+      <div class="landing-module-grid">
+        <!-- Guest Access Card -->
+        <button class="landing-module-card guest-card" type="button" data-landing-module="guest" data-tilt-3d="true">
+          <div class="card-top-row">
+            <span class="landing-icon" aria-hidden="true">🌐</span>
+            <span class="landing-badge">Public Access</span>
+          </div>
+          <strong class="card-title">Guest Access</strong>
+          <p class="card-desc">Explore admissions, academic programs, hostel facilities, fee structures, and general campus information.</p>
+          <span class="landing-action">Continue <span aria-hidden="true">→</span></span>
+        </button>
+
+        <!-- Student Portal Card (Emphasized) -->
+        <button class="landing-module-card student-card featured-card" type="button" data-landing-module="student" data-tilt-3d="true">
+          <div class="card-top-row">
+            <span class="landing-icon" aria-hidden="true">🎓</span>
+            <span class="landing-badge badge-primary">Primary Portal • Email OTP</span>
+          </div>
+          <strong class="card-title">Student Portal</strong>
+          <p class="card-desc">Access the AI Helpdesk, timetable, notices, documents and Lost &amp; Found.</p>
+          <span class="landing-action action-primary">Sign In <span aria-hidden="true">→</span></span>
+        </button>
+
+        <!-- Administration Card -->
+        <button class="landing-module-card admin-card" type="button" data-landing-module="administrative" data-tilt-3d="true">
+          <div class="card-top-row">
+            <span class="landing-icon" aria-hidden="true">🛡️</span>
+            <span class="landing-badge">Restricted Access</span>
+          </div>
+          <strong class="card-title">Administration</strong>
+          <p class="card-desc">Verify student reports, approve official document requests, and manage Lost &amp; Found claims.</p>
+          <span class="landing-action">Sign In <span aria-hidden="true">→</span></span>
+        </button>
+      </div>
+
+      <footer class="landing-footer">
+        <span>Autonomous Institution under UGC Act • AICTE Approved • NBA Accredited</span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ================= 2. MAIN APPLICATION SHELL ================= -->
+  <div id="appShell" class="app-shell" hidden>
+    <!-- Student Portal Left Sidebar (Visible when Student is logged in) -->
+    <aside id="studentPortalNav" class="portal-sidebar" hidden>
+      <div class="sidebar-brand">
+        <div class="sidebar-crest" aria-hidden="true">🎓</div>
+        <div class="sidebar-brand-text">
+          <strong>Student Portal</strong>
+          <span>GNDEC Ludhiana</span>
+        </div>
+        <button id="mobileSidebarClose" class="mobile-sidebar-close" type="button" aria-label="Close menu">×</button>
+      </div>
+
+      <div class="sidebar-user-card">
+        <div class="user-avatar-circle">S</div>
+        <div class="student-meta">
+          <strong id="studentPortalName">Student Name</strong>
+          <span id="studentPortalEmail">student@gndec.ac.in</span>
+        </div>
+      </div>
+
+      <div class="sidebar-nav-group">
+        <span class="sidebar-group-label">Navigation</span>
+        <button type="button" class="portal-tab-btn active" data-portal-tab="chat">
+          <span class="tab-icon">🤖</span>
+          <span class="tab-label">AI Helpdesk</span>
+        </button>
+        <button type="button" class="portal-tab-btn" data-portal-quick="Show me the latest CSE class timetable">
+          <span class="tab-icon">🗓️</span>
+          <span class="tab-label">Timetable</span>
+        </button>
+        <button type="button" class="portal-tab-btn" data-portal-quick="What are the latest notices on the CSE website?">
+          <span class="tab-icon">📢</span>
+          <span class="tab-label">Notices &amp; Circulars</span>
+        </button>
+        <button type="button" class="portal-tab-btn" data-portal-tab="requests">
+          <span class="tab-icon">📄</span>
+          <span class="tab-label">Document Requests</span>
+        </button>
+        <button type="button" class="portal-tab-btn" data-portal-tab="lost-found">
+          <span class="tab-icon">🔍</span>
+          <span class="tab-label">Lost &amp; Found</span>
+          <span id="studentLfNotifCount" class="tab-badge" hidden>0</span>
+        </button>
+        <button type="button" class="portal-tab-btn" data-portal-tab="academic-mentor">
+          <span class="tab-icon">🎓</span>
+          <span class="tab-label">Academic Records &amp; Insights</span>
+        </button>
+        <button type="button" class="portal-tab-btn" data-portal-tab="profile">
+          <span class="tab-icon">👤</span>
+          <span class="tab-label">Student Profile</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" id="studentSignOutBtn" class="student-signout-btn">
+          <span>🚪</span> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column (3-Part Layout: Header + Active View + Fixed Bottom Bar) -->
+    <div class="main-column">
+      <!-- PART 1: MINIMAL CLEAN HEADER -->
       <header class="topbar">
-        <div>
-          <h1>GNDEC AI Helpdesk</h1>
-          <p>Ask in English, Hindi, Punjabi, Hinglish, or Roman Punjabi about timetables, admissions, fees, hostel, results, and more.</p>
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" hidden aria-label="Open Student Menu">☰</button>
+          <div class="topbar-orb-wrap" id="topbarOrbWrap" title="GNDEC 3D AI Core">
+            <canvas id="topbarCoreCanvas" class="topbar-core-canvas" width="64" height="64"></canvas>
+          </div>
+          <div class="topbar-title-wrap">
+            <h1>AI Chatbot For College Helpdesk</h1>
+            <p class="topbar-subtitle">Ask anything about GNDEC</p>
+          </div>
         </div>
 
-        <div class="controls">
-          <select id="languageSelect">
-            <option value="auto">Auto</option>
-            <option value="en">English</option>
-            <option value="hi">Hindi</option>
-            <option value="pa">Punjabi</option>
+        <div class="topbar-right">
+          <!-- Hidden select for script.js compatibility -->
+          <select id="languageSelect" hidden>
+            <option value="auto">Auto-detected language</option>
+            <option value="en">English (India)</option>
+            <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+            <option value="pinglish">Pinglish (Roman Punjabi)</option>
+            <option value="hi">हिंदी (Hindi)</option>
+            <option value="hinglish">Hinglish (Roman Hindi)</option>
           </select>
+
+          <!-- Hidden elements for script.js compatibility -->
+          <button id="autoSpeakToggle" style="display:none;" type="button">
+            <span id="autoSpeakText">Voice: Off</span>
+          </button>
+          <div id="topVoicePlayer" style="display:none;" hidden></div>
+
+          <!-- Minimal More / Options Menu (⋯) -->
+          <div class="more-menu-wrap">
+            <button id="headerMoreBtn" class="more-icon-btn" type="button" aria-label="More options" title="More options">
+              ⋯
+            </button>
+            <div id="headerMoreDropdown" class="header-more-dropdown" hidden>
+              <button id="topLostFoundBtn" class="dropdown-item" type="button" hidden>
+                <span>🔍</span> Lost &amp; Found Desk
+              </button>
+              <button id="topDocRequestBtn" class="dropdown-item" type="button">
+                <span>📄</span> Document Requests
+              </button>
+              <button id="topAcademicMentorBtn" class="dropdown-item" type="button">
+                <span>🎓</span> Academic Records &amp; Insights
+              </button>
+              <button id="accountButton" class="dropdown-item" type="button">
+                <span>←</span> All Modules
+              </button>
+            </div>
+          </div>
         </div>
       </header>
 
-      <section class="workspace">
-        <main id="chatBox" class="chat-box">
-          <div class="row bot-row">
-            <div class="avatar">AI</div>
-            <div class="content-wrap">
-              <div class="bubble bot">
-                Hello! I am your GNDEC chatbot. How can I help you?
+      <!-- ================= VIEW A: LOST & FOUND PORTAL ================= -->
+      <section id="lostFoundSection" class="portal-section lost-found-section" hidden>
+        <div class="lf-container">
+          <div class="lf-header">
+            <div>
+              <span class="lf-kicker">Student Portal • Campus Care</span>
+              <h2>Lost &amp; Found Desk</h2>
+              <p>Report lost or found belongings on campus. Reports remain private and are verified by college administration before handover.</p>
+            </div>
+            <div class="lf-header-actions">
+              <button id="lfBackToChatBtn" class="lf-btn lf-btn-secondary" type="button">← AI Helpdesk</button>
+              <button id="lfNotifBellBtn" class="lf-notif-bell-btn" type="button">
+                🔔 <span>Alerts</span>
+                <span id="lfBellBadge" class="lf-bell-badge" hidden>0</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Status Legend Bar -->
+          <div class="lf-status-legend">
+            <span class="legend-label">Workflow Statuses:</span>
+            <span class="lf-badge status-reported">Reported</span>
+            <span class="lf-badge status-matching">Matching</span>
+            <span class="lf-badge status-matched">Match Found</span>
+            <span class="lf-badge status-verified">Verified</span>
+            <span class="lf-badge status-ready">Ready for Collection</span>
+            <span class="lf-badge status-collected">Collected</span>
+          </div>
+
+          <!-- Sub-navigation -->
+          <div class="lf-subnav" role="tablist">
+            <button type="button" class="lf-subnav-btn active" data-lf-tab="report-lost">➕ Report Lost Item</button>
+            <button type="button" class="lf-subnav-btn" data-lf-tab="report-found">➕ Report Found Item</button>
+            <button type="button" class="lf-subnav-btn" data-lf-tab="my-reports">
+              📋 My Reports <span id="myReportsCountBadge" class="subnav-badge">0</span>
+            </button>
+            <button type="button" class="lf-subnav-btn" data-lf-tab="notifications">
+              🔔 Notifications <span id="myNotifCountBadge" class="subnav-badge">0</span>
+            </button>
+          </div>
+
+          <div id="lfAlert" class="lf-alert" hidden></div>
+
+          <!-- Tab 1: Report Lost Item -->
+          <div id="lfViewReportLost" class="lf-view">
+            <div class="lf-form-card">
+              <div class="lf-form-header">
+                <h3>Report a Lost Item</h3>
+                <p>Enter details of the item you lost. You will be notified once a matching item is verified by the admin desk.</p>
+              </div>
+              <form id="formReportLost" class="lf-form">
+                <input type="hidden" name="type" value="lost" />
+                <div class="lf-form-grid">
+                  <div class="lf-field">
+                    <label for="lostTitle">Item Name / Title <span class="req">*</span></label>
+                    <input id="lostTitle" name="title" type="text" placeholder="e.g. Blue HP Laptop Bag, College ID Card, Casio Calculator" required />
+                  </div>
+                  <div class="lf-field">
+                    <label for="lostCategory">Category <span class="req">*</span></label>
+                    <select id="lostCategory" name="category" required>
+                      <option value="">Select Category...</option>
+                      <option value="ID Card &amp; Documents">ID Card &amp; Documents</option>
+                      <option value="Electronics &amp; Gadgets">Electronics &amp; Gadgets</option>
+                      <option value="Bags &amp; Backpacks">Bags &amp; Backpacks</option>
+                      <option value="Books &amp; Study Material">Books &amp; Study Material</option>
+                      <option value="Keys &amp; Wallets">Keys &amp; Wallets</option>
+                      <option value="Clothing &amp; Accessories">Clothing &amp; Accessories</option>
+                      <option value="Sports Equipment">Sports Equipment</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div class="lf-field">
+                    <label for="lostDate">Date Lost <span class="req">*</span></label>
+                    <input id="lostDate" name="date_occurred" type="date" required />
+                  </div>
+                  <div class="lf-field">
+                    <label for="lostLocation">Approximate Location Where Lost <span class="req">*</span></label>
+                    <input id="lostLocation" name="location" type="text" placeholder="e.g. Central Library 2nd Floor, CSE Block, Canteen" required />
+                  </div>
+                  <div class="lf-field lf-field-full">
+                    <label for="lostDesc">Detailed Description <span class="req">*</span></label>
+                    <textarea id="lostDesc" name="description" rows="3" placeholder="Describe color, model, brand, or contents..." required></textarea>
+                  </div>
+                  <div class="lf-field lf-field-full">
+                    <label for="lostDetails">Identifying Details (Unique marks, serials, stickers)</label>
+                    <input id="lostDetails" name="identifying_details" type="text" placeholder="e.g. Name sticker on back, keychain attached" />
+                  </div>
+                  <div class="lf-field lf-field-full">
+                    <label for="lostImage">Optional Image Upload (PNG, JPG, WEBP)</label>
+                    <input id="lostImage" name="image" type="file" accept="image/png, image/jpeg, image/jpg, image/webp" />
+                    <div id="lostImagePreview" class="lf-image-preview" hidden></div>
+                  </div>
+                </div>
+                <div class="lf-form-actions">
+                  <button type="submit" class="lf-btn lf-btn-primary">Submit Lost Item Report</button>
+                  <button type="reset" class="lf-btn lf-btn-secondary">Reset</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Tab 2: Report Found Item -->
+          <div id="lfViewReportFound" class="lf-view" hidden>
+            <div class="lf-form-card">
+              <div class="lf-form-header">
+                <h3>Report a Found Item</h3>
+                <p>Submit details of an item you found on campus so it can be verified and returned to its rightful owner.</p>
+              </div>
+              <form id="formReportFound" class="lf-form">
+                <input type="hidden" name="type" value="found" />
+                <div class="lf-form-grid">
+                  <div class="lf-field">
+                    <label for="foundTitle">Item Name / Title <span class="req">*</span></label>
+                    <input id="foundTitle" name="title" type="text" placeholder="e.g. Scientific Calculator, Leather Wallet, Room Keys" required />
+                  </div>
+                  <div class="lf-field">
+                    <label for="foundCategory">Category <span class="req">*</span></label>
+                    <select id="foundCategory" name="category" required>
+                      <option value="">Select Category...</option>
+                      <option value="ID Card &amp; Documents">ID Card &amp; Documents</option>
+                      <option value="Electronics &amp; Gadgets">Electronics &amp; Gadgets</option>
+                      <option value="Bags &amp; Backpacks">Bags &amp; Backpacks</option>
+                      <option value="Books &amp; Study Material">Books &amp; Study Material</option>
+                      <option value="Keys &amp; Wallets">Keys &amp; Wallets</option>
+                      <option value="Clothing &amp; Accessories">Clothing &amp; Accessories</option>
+                      <option value="Sports Equipment">Sports Equipment</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div class="lf-field">
+                    <label for="foundDate">Date Found <span class="req">*</span></label>
+                    <input id="foundDate" name="date_occurred" type="date" required />
+                  </div>
+                  <div class="lf-field">
+                    <label for="foundLocation">Location Where Found <span class="req">*</span></label>
+                    <input id="foundLocation" name="location" type="text" placeholder="e.g. Computer Center Lab 2, Main Auditorium" required />
+                  </div>
+                  <div class="lf-field lf-field-full">
+                    <label for="foundDesc">Detailed Description <span class="req">*</span></label>
+                    <textarea id="foundDesc" name="description" rows="3" placeholder="Describe condition, color, and where you found it..." required></textarea>
+                  </div>
+                  <div class="lf-field lf-field-full">
+                    <label for="foundDetails">Identifying Details</label>
+                    <input id="foundDetails" name="identifying_details" type="text" placeholder="e.g. Silver keychain, initials on cover" />
+                  </div>
+                  <div class="lf-field lf-field-full">
+                    <label for="foundImage">Optional Image Upload (PNG, JPG, WEBP)</label>
+                    <input id="foundImage" name="image" type="file" accept="image/png, image/jpeg, image/jpg, image/webp" />
+                    <div id="foundImagePreview" class="lf-image-preview" hidden></div>
+                  </div>
+                </div>
+                <div class="lf-form-actions">
+                  <button type="submit" class="lf-btn lf-btn-primary">Submit Found Item Report</button>
+                  <button type="reset" class="lf-btn lf-btn-secondary">Reset</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Tab 3: My Reports -->
+          <div id="lfViewMyReports" class="lf-view" hidden>
+            <div class="lf-section-header">
+              <div>
+                <h3>My Reported Belongings</h3>
+                <p>Private view: Only your own submitted reports are shown here.</p>
+              </div>
+              <button id="lfRefreshReportsBtn" class="lf-btn lf-btn-secondary" type="button">🔄 Refresh</button>
+            </div>
+            <div id="myReportsList" class="my-reports-list">
+              <div class="lf-empty-state">Loading your reports...</div>
+            </div>
+          </div>
+
+          <!-- Tab 4: Notifications -->
+          <div id="lfViewNotifications" class="lf-view" hidden>
+            <div class="lf-section-header">
+              <div>
+                <h3>Verification &amp; Collection Updates</h3>
+                <p>Notifications regarding matched items and collection instructions from the Admin Desk.</p>
+              </div>
+              <button id="lfRefreshNotifsBtn" class="lf-btn lf-btn-secondary" type="button">🔄 Refresh</button>
+            </div>
+            <div id="myNotifsList" class="my-notifs-list">
+              <div class="lf-empty-state">No notifications yet.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW B: STUDENT PROFILE SECTION ================= -->
+      <section id="studentProfileSection" class="portal-section profile-section" hidden>
+        <div class="lf-container">
+          <div class="lf-header">
+            <div>
+              <span class="lf-kicker">Student Portal • Account</span>
+              <h2>Student Profile</h2>
+              <p>Verified GNDEC student session details and quick access to campus services.</p>
+            </div>
+            <button type="button" class="lf-btn lf-btn-secondary" onclick="switchStudentPortalTab('chat')">← Back to AI Helpdesk</button>
+          </div>
+          <div class="profile-grid">
+            <div class="profile-card">
+              <div class="profile-avatar-large">🎓</div>
+              <h3 id="profileCardName">GNDEC Student</h3>
+              <p id="profileCardEmail" class="profile-email">student@gndec.ac.in</p>
+              <span class="lf-badge status-verified">✓ Email OTP Verified</span>
+            </div>
+            <div class="profile-card">
+              <h4>Quick Portal Services</h4>
+              <p class="profile-card-sub">Jump directly to any student service desk:</p>
+              <div class="profile-quick-links">
+                <button type="button" class="lf-btn lf-btn-secondary" onclick="switchStudentPortalTab('chat')">🤖 Open AI Helpdesk</button>
+                <button type="button" class="lf-btn lf-btn-secondary" onclick="switchStudentPortalTab('requests')">📄 Document Requests</button>
+                <button type="button" class="lf-btn lf-btn-secondary" onclick="switchStudentPortalTab('lost-found')">🔍 Lost &amp; Found Desk</button>
+                <button type="button" class="lf-btn lf-btn-secondary" onclick="switchStudentPortalTab('academic-mentor')">🎓 Academic Records &amp; Insights</button>
               </div>
             </div>
           </div>
-        </main>
+        </div>
+      </section>
 
-        <aside class="request-sidebar">
-          <button id="requestToggle" class="request-toggle" type="button" aria-expanded="false">
-            Open Request Section
-          </button>
+      <!-- ================= VIEW C: DOCUMENT REQUESTS SECTION ================= -->
+      <section id="docRequestSection" class="portal-section doc-request-section" hidden>
+        <div class="lf-container">
+          <div class="lf-header">
+            <div>
+              <span class="lf-kicker">Student Portal • Official Certificates</span>
+              <h2>Document Requests</h2>
+              <p>Request Bonafide, Character Certificate, NOC, or Transcript approvals from the Administration Office.</p>
+            </div>
+            <button id="requestClose" class="lf-btn lf-btn-secondary" type="button" onclick="switchStudentPortalTab('chat')">← Back to AI Helpdesk</button>
+          </div>
 
-          <div id="requestCard" class="request-card request-card-collapsed">
-            <div class="request-card-head">
-              <div>
-                <h2>Digital Request Section</h2>
-                <p>Send admin-facing document requests here without adding anything to the main chat.</p>
+          <div class="doc-request-layout">
+            <!-- Left: Submit Request Form -->
+            <div class="doc-form-panel">
+              <div class="request-list">
+                <button type="button" onclick="sendRequestQuick('Document Approval Request')">Bonafide Guide</button>
+                <button type="button" onclick="sendRequestQuick('Approval Status Follow-up')">Status Process</button>
+                <button type="button" onclick="sendRequestQuick('Administrator Contact')">Admin Office</button>
               </div>
-              <button id="requestClose" class="request-close" type="button" aria-label="Close request section">x</button>
-            </div>
 
-            <div class="request-list">
-              <button type="button" onclick="sendRequestQuick('Document Approval Request')">
-                Request Document Approval
-              </button>
-              <button type="button" onclick="sendRequestQuick('Approval Status Follow-up')">
-                Check Approval Status
-              </button>
-              <button type="button" onclick="sendRequestQuick('Administrator Contact')">
-                Contact Administrator
-              </button>
-              <button type="button" onclick="sendRequestQuick('Bonafide Support')">
-                Bonafide Support
-              </button>
-            </div>
+              <form id="requestForm" class="request-form">
+                <div class="form-row-2">
+                  <div>
+                    <label for="requestStudentName">Student Name</label>
+                    <input id="requestStudentName" type="text" placeholder="Enter full name" />
+                  </div>
+                  <div>
+                    <label for="requestRollNo">Roll Number / URN</label>
+                    <input id="requestRollNo" type="text" placeholder="e.g. 2203456" />
+                  </div>
+                </div>
 
-            <form id="requestForm" class="request-form">
-              <label for="requestStudentName">Student Name</label>
-              <input
-                id="requestStudentName"
-                type="text"
-                placeholder="Enter your full name"
-              />
+                <div class="form-row-2">
+                  <div>
+                    <label for="requestType">Document Type</label>
+                    <select id="requestType">
+                      <option value="Bonafide Certificate">Bonafide Certificate</option>
+                      <option value="Character Certificate">Character Certificate</option>
+                      <option value="Transcript Approval">Transcript Approval</option>
+                      <option value="NOC Approval">NOC Approval</option>
+                      <option value="Branch Change Request">Branch Change Request</option>
+                      <option value="Other Document Approval">Other Document Approval</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="requestPriority">Priority</label>
+                    <select id="requestPriority">
+                      <option value="Normal">Normal</option>
+                      <option value="Urgent">Urgent</option>
+                      <option value="Same Day">Same Day</option>
+                    </select>
+                  </div>
+                </div>
 
-              <label for="requestRollNo">Roll Number</label>
-              <input
-                id="requestRollNo"
-                type="text"
-                placeholder="Enter your roll number"
-              />
+                <label for="requestReason">Purpose / Reason</label>
+                <textarea id="requestReason" rows="2" placeholder="Specify reason (e.g. Scholarship application, Passport verification, Internship NOC)..."></textarea>
 
-              <label for="requestType">Document Type</label>
-              <select id="requestType">
-                <option value="Bonafide Certificate">Bonafide Certificate</option>
-                <option value="Character Certificate">Character Certificate</option>
-                <option value="Transcript Approval">Transcript Approval</option>
-                <option value="NOC Approval">NOC Approval</option>
-                <option value="Branch Change Request">Branch Change Request</option>
-                <option value="Other Document Approval">Other Document Approval</option>
-              </select>
+                <button type="submit" class="request-submit">Submit Document Request</button>
+              </form>
 
-              <label for="requestPriority">Priority</label>
-              <select id="requestPriority">
-                <option value="Normal">Normal</option>
-                <option value="Urgent">Urgent</option>
-                <option value="Same Day">Same Day</option>
-              </select>
-
-              <label for="requestReason">Reason</label>
-              <textarea
-                id="requestReason"
-                rows="3"
-                placeholder="Write a short reason for the approval request..."
-              ></textarea>
-
-              <button type="submit" class="request-submit">Send Request</button>
-            </form>
-
-            <div id="requestOutput" class="request-output">
-              <div class="request-response">
-                <h3>Request Assistant</h3>
-                <p>
-                  Use this side panel to send approval-related requests without adding
-                  them to the main chatbot conversation.
-                </p>
+              <div id="requestOutput" class="request-output">
+                <div class="request-response">
+                  <h3>Request Assistant</h3>
+                  <p>Select a document type and submit your request to track its verification status below.</p>
+                </div>
               </div>
             </div>
 
-            <div class="request-history-wrap">
+            <!-- Right: Structured Table / Cards of Submitted Document Requests -->
+            <div class="doc-history-panel">
               <div class="request-history-head">
-                <h3>Recent Requests</h3>
-                <span class="request-history-note">Saved locally</span>
+                <h3>Submitted Document Requests</h3>
+                <div class="doc-status-pills-legend">
+                  <span class="request-status-pill status-submitted">Pending</span>
+                  <span class="request-status-pill status-review">Under Review</span>
+                  <span class="request-status-pill status-approved">Approved</span>
+                  <span class="request-status-pill status-action">Resubmit Required</span>
+                </div>
+              </div>
+              <div class="doc-table-header">
+                <span>Document</span>
+                <span>Requested On</span>
+                <span>Status</span>
+                <span>Action</span>
               </div>
               <div id="requestHistory" class="request-history">
                 <div class="request-history-empty">
-                  Your request cards will appear here after submission.
+                  No document requests submitted yet.
                 </div>
               </div>
             </div>
           </div>
-        </aside>
+        </div>
       </section>
 
+      <!-- ================= VIEW E: ACADEMIC RECORDS & INSIGHTS ================= -->
+      <section id="academicMentorSection" class="portal-section academic-mentor-section" hidden>
+        <div class="lf-container academic-container">
+          
+          <!-- 1. Page Heading -->
+          <div class="academic-page-header">
+            <div class="header-left">
+              <span class="header-tag">AI Chatbot For College Helpdesk • Academic Module</span>
+              <h2 class="academic-page-title">Academic Records &amp; Insights</h2>
+              <p class="academic-page-sub">Manage your academic documents, track your semester performance and ask AI questions about your academic records.</p>
+            </div>
+            <div class="header-actions">
+              <button class="academic-btn-pill" type="button" onclick="switchStudentPortalTab('chat')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <span>AI Helpdesk</span>
+              </button>
+              <button id="refreshAcademicDataBtn" class="academic-btn-pill" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                <span>Refresh Data</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Compact Academic Overview (4 Statistics) -->
+          <div id="academicSummaryStrip" class="academic-overview-strip">
+            <div class="compact-stat-card">
+              <div class="stat-icon-wrap icon-cyan">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+              </div>
+              <div class="stat-content">
+                <span class="stat-title">Current CGPA</span>
+                <strong id="statOverallCgpa" class="stat-number">N/A</strong>
+              </div>
+            </div>
+
+            <div class="compact-stat-card">
+              <div class="stat-icon-wrap icon-blue">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+              </div>
+              <div class="stat-content">
+                <span class="stat-title" id="statLatestSgpaLabel">Latest Semester SGPA</span>
+                <strong id="statLatestSgpa" class="stat-number">N/A</strong>
+              </div>
+            </div>
+
+            <div class="compact-stat-card">
+              <div class="stat-icon-wrap icon-indigo">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              </div>
+              <div class="stat-content">
+                <span class="stat-title">Semesters Recorded</span>
+                <strong id="statSemCount" class="stat-number">N/A</strong>
+              </div>
+            </div>
+
+            <div class="compact-stat-card">
+              <div class="stat-icon-wrap icon-slate">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+              </div>
+              <div class="stat-content">
+                <span class="stat-title">Documents Stored</span>
+                <strong id="statDocCount" class="stat-number">N/A</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Simple Digital Document Locker (3 Folders Horizontal Layout) -->
+          <div class="academic-section-card" id="digitalLockerSection">
+            <div class="section-card-header">
+              <div class="card-title-group">
+                <span class="section-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                </span>
+                <div>
+                  <h3>Digital Document Locker</h3>
+                  <p>Organize, preview, download, and store your student documents across 3 dedicated categories.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="folders-horizontal-grid">
+              <!-- Folder 1: Results & Marksheets -->
+              <div class="compact-folder-card folder-card-accent" data-folder-target="results">
+                <div class="folder-header-row">
+                  <div class="folder-icon-box box-accent">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                  </div>
+                  <span class="folder-doc-badge badge-cyan" id="folderBadgeResults">0 files</span>
+                </div>
+                <h4 class="folder-name">Results &amp; Marksheets</h4>
+                <p class="folder-description">Semester examination results, subject-wise marks, maximum and obtained scores.</p>
+                <div class="folder-card-btns">
+                  <button type="button" class="folder-action-pill open-pill" data-open-folder="results">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                    <span>Open Folder</span>
+                  </button>
+                  <button type="button" class="folder-action-pill upload-pill-primary" data-upload-folder="results">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <span>Upload Result</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Folder 2: DMC (Detailed Marks Certificate) -->
+              <div class="compact-folder-card" data-folder-target="dmc">
+                <div class="folder-header-row">
+                  <div class="folder-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg>
+                  </div>
+                  <span class="folder-doc-badge" id="folderBadgeDmc">0 files</span>
+                </div>
+                <h4 class="folder-name">DMC (Detailed Marks Certificate)</h4>
+                <p class="folder-description">Official semester DMCs, course credits, SGPA, and cumulative CGPA records.</p>
+                <div class="folder-card-btns">
+                  <button type="button" class="folder-action-pill open-pill" data-open-folder="dmc">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                    <span>Open Folder</span>
+                  </button>
+                  <button type="button" class="folder-action-pill upload-pill" data-upload-folder="dmc">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <span>Upload DMC</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Folder 3: Other Documents -->
+              <div class="compact-folder-card" data-folder-target="other">
+                <div class="folder-header-row">
+                  <div class="folder-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                  </div>
+                  <span class="folder-doc-badge" id="folderBadgeOther">0 files</span>
+                </div>
+                <h4 class="folder-name">Other Documents</h4>
+                <p class="folder-description">Certificates, internships, training letters, fee receipts, scholarships, and ID cards.</p>
+                <div class="folder-card-btns">
+                  <button type="button" class="folder-action-pill open-pill" data-open-folder="other">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                    <span>Open Folder</span>
+                  </button>
+                  <button type="button" class="folder-action-pill upload-pill" data-upload-folder="other">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <span>Upload</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active Folder Drawer (Opens cleanly below folders) -->
+            <div id="activeFolderPanel" class="active-folder-drawer" hidden>
+              <div class="folder-drawer-header">
+                <div class="drawer-breadcrumb">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                  <span>Document Locker</span>
+                  <span class="bc-sep">/</span>
+                  <strong id="activeFolderBreadcrumb">DMC &amp; Marksheets</strong>
+                  <span id="activeFolderCountChip" class="drawer-count-chip">0 files</span>
+                </div>
+                <div class="drawer-actions">
+                  <button type="button" id="drawerUploadBtn" class="drawer-upload-pill">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <span>Upload Into Folder</span>
+                  </button>
+                  <button type="button" id="closeFolderDrawerBtn" class="drawer-close-pill" title="Close folder view">✕</button>
+                </div>
+              </div>
+
+              <div id="activeFolderDocsList" class="folder-docs-container">
+                <div class="academic-empty-state">
+                  <p>No documents uploaded in this folder yet.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Dynamic Semester-wise Academic Performance Analysis -->
+          <div class="academic-section-card" id="academicPerformanceSection">
+            <div class="section-card-header">
+              <div class="card-title-group">
+                <span class="section-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                </span>
+                <div>
+                  <h3>Semester-wise Academic Analysis</h3>
+                  <p>Dynamic subject performance evaluation, grading categorization, and personalized recommendations.</p>
+                </div>
+              </div>
+              <!-- 1. Semester Selection Dropdown -->
+              <div class="semester-selector-wrapper">
+                <label for="academicSemesterSelect" class="sem-select-label">Semester:</label>
+                <div class="sem-select-box">
+                  <select id="academicSemesterSelect" class="academic-sem-dropdown" aria-label="Select Semester">
+                    <option value="1">Semester 1</option>
+                    <option value="2">Semester 2</option>
+                    <option value="3">Semester 3</option>
+                    <option value="4">Semester 4</option>
+                    <option value="5">Semester 5</option>
+                    <option value="6">Semester 6</option>
+                    <option value="7">Semester 7</option>
+                    <option value="8">Semester 8</option>
+                  </select>
+                  <span id="semDataStatusBadge" class="sem-status-badge">Recorded</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Global Empty State (Shown when no marksheets recorded anywhere) -->
+            <div id="academicPerfEmptyState" class="academic-empty-state" hidden>
+              <div class="empty-icon-wrap">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              </div>
+              <h4>No Academic Analytics Yet</h4>
+              <p>Upload your semester marksheet in <strong>DMC &amp; Marksheets</strong> to view your semester SGPA trend, subject score comparisons, and performance diagnostics.</p>
+            </div>
+
+            <!-- Real Charts & Diagnostics Content -->
+            <div id="academicPerfContent">
+              <!-- 5. Semester Summary KPI Banner -->
+              <div class="sem-summary-grid">
+                <div class="sem-summary-card">
+                  <span class="sem-sum-label">Semester SGPA</span>
+                  <div class="sem-sum-val" id="semSummarySgpa">—</div>
+                  <span class="sem-sum-sub" id="semSummarySgpaSub">Selected Semester</span>
+                </div>
+                <div class="sem-summary-card">
+                  <span class="sem-sum-label">Total Subjects</span>
+                  <div class="sem-sum-val" id="semSummarySubjects">—</div>
+                  <span class="sem-sum-sub" id="semSummaryCreditsSub">Recorded Modules</span>
+                </div>
+                <div class="sem-summary-card highlight-top">
+                  <span class="sem-sum-label">Highest Score</span>
+                  <div class="sem-sum-val sem-sum-subname" id="semSummaryHighest">—</div>
+                  <span class="sem-sum-sub" id="semSummaryHighestScore">—</span>
+                </div>
+                <div class="sem-summary-card highlight-low">
+                  <span class="sem-sum-label">Lowest Score</span>
+                  <div class="sem-sum-val sem-sum-subname" id="semSummaryLowest">—</div>
+                  <span class="sem-sum-sub" id="semSummaryLowestScore">—</span>
+                </div>
+                <div class="sem-summary-card" id="semSummaryImpCard">
+                  <span class="sem-sum-label">Requires Attention</span>
+                  <div class="sem-sum-val" id="semSummaryImpCount">—</div>
+                  <span class="sem-sum-sub" id="semSummaryImpSub">Score &lt; 65%</span>
+                </div>
+              </div>
+
+              <!-- Selected Semester No-Data State -->
+              <div id="semNoDataCard" class="sem-no-data-card" hidden>
+                <div class="empty-icon-wrap">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                </div>
+                <h4 id="semNoDataTitle">No academic records available for this semester.</h4>
+                <p>No marksheet or DMC has been uploaded for this semester yet. Upload your academic documents in the DMC &amp; Marksheets folder to view interactive subject charts and performance diagnostics.</p>
+              </div>
+
+              <!-- Selected Semester Visual & Diagnostic Content -->
+              <div id="semActiveContent">
+                <!-- 2. Dynamic Performance Graph (Grouped / Responsive Bar Chart) -->
+                <div class="report-charts-grid">
+                  <!-- Chart 1: Semester SGPA vs CGPA Progression (Trajectory) -->
+                  <div class="chart-card">
+                    <div class="chart-header">
+                      <h4>Semester Progression (SGPA vs CGPA)</h4>
+                      <span class="chart-sub">Track semester-over-semester grade trajectory</span>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                      <canvas id="semesterTrendChart" height="220"></canvas>
+                    </div>
+                  </div>
+
+                  <!-- Chart 2: Dynamic Subject Performance Bar Chart (Selected Semester) -->
+                  <div class="chart-card">
+                    <div class="chart-header">
+                      <div class="chart-header-row">
+                        <div>
+                          <h4 id="semSubjectChartTitle">Subject Score Comparison</h4>
+                          <span class="chart-sub" id="semSubjectChartSub">Obtained marks vs Maximum marks</span>
+                        </div>
+                        <div class="chart-legend-pills">
+                          <span class="legend-pill pill-obtained"><span class="dot-swatch swatch-obtained"></span> Obtained</span>
+                          <span class="legend-pill pill-max"><span class="dot-swatch swatch-max"></span> Max Marks</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                      <canvas id="semesterSubjectBarChart" height="220"></canvas>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3. Subject Performance Categorization Table & College Scale -->
+                <div class="subject-analysis-card">
+                  <div class="analysis-card-header">
+                    <div>
+                      <h4>Subject Performance Analysis</h4>
+                      <span class="chart-sub">Categorized according to GNDEC / IKGPTU grading system</span>
+                    </div>
+                    <div class="grading-scale-legend">
+                      <span class="scale-item scale-excellent"><span class="scale-dot"></span> 80–100: Excellent</span>
+                      <span class="scale-item scale-good"><span class="scale-dot"></span> 65–79: Good</span>
+                      <span class="scale-item scale-warning"><span class="scale-dot"></span> 50–64: Needs Improvement</span>
+                      <span class="scale-item scale-danger"><span class="scale-dot"></span> Below 50: Requires Attention</span>
+                    </div>
+                  </div>
+                  <div class="sem-table-wrap">
+                    <table class="sem-analysis-table">
+                      <thead>
+                        <tr>
+                          <th>Subject Code</th>
+                          <th>Subject Name</th>
+                          <th>Marks Obtained</th>
+                          <th>Max Marks</th>
+                          <th>Percentage</th>
+                          <th>Performance Category</th>
+                          <th>Grade / Credits</th>
+                        </tr>
+                      </thead>
+                      <tbody id="semAnalysisTableBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- 4. Personalized Improvement Suggestions & Strengths Grid -->
+                <div class="diagnostic-grid">
+                  <div class="diagnostic-card card-strengths">
+                    <div class="diag-header">
+                      <span class="diag-icon-svg">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                      </span>
+                      <h4 id="diagStrengthsTitle">Key Academic Strengths</h4>
+                    </div>
+                    <div id="semStrengthsList" class="diag-strengths-container"></div>
+                  </div>
+
+                  <div class="diagnostic-card card-improvements">
+                    <div class="diag-header">
+                      <span class="diag-icon-svg">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                      </span>
+                      <h4 id="diagImprovementsTitle">Personalized Improvement Suggestions</h4>
+                    </div>
+                    <div id="semImprovementsList" class="diag-improvements-container"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Consolidated Verified Semester Records -->
+          <div class="academic-section-card" id="semesterRecordsSection">
+            <div class="section-card-header">
+              <div class="card-title-group">
+                <span class="section-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                </span>
+                <div>
+                  <h3>Verified Semester Records</h3>
+                  <p>Consolidated semester records merging subject marks from Results with credits and SGPA from official DMCs.</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="storedSemestersList" class="stored-semesters-list">
+              <div class="academic-empty-state">
+                <p>No semester marksheets recorded yet.</p>
+                <small>Upload your marksheet in Folder 1 (Results) or Folder 2 (DMC) to extract and track your grades.</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. Ask About My Academics (AI Chatbot For College Helpdesk Academic Guidance) -->
+          <div class="academic-section-card" id="academicChatSection">
+            <div class="section-card-header">
+              <div class="card-title-group">
+                <span class="section-card-icon icon-assistant">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                </span>
+                <div>
+                  <h3>Ask AI Chatbot For College Helpdesk About Your Academics</h3>
+                  <p>Our main college AI chatbot is directly connected to your verified records. Click any question below to get instant answers.</p>
+                </div>
+              </div>
+              <button type="button" class="academic-btn-pill" onclick="switchStudentPortalTab('chat')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                <span>Open AI Helpdesk</span>
+              </button>
+            </div>
+
+            <!-- Guidance & Quick Launch Prompts -->
+            <div class="academic-helpdesk-launcher">
+              <div class="launcher-intro">
+                <span class="launcher-badge">💡 Real-Time Records Grounding</span>
+                <p>The main helpdesk answers strictly from your verified academic records. Click any prompt to ask:</p>
+              </div>
+              <div class="mentor-query-chips">
+                <button type="button" class="query-chip" data-quick-prompt="What is my current CGPA?">🎯 What is my CGPA?</button>
+                <button type="button" class="query-chip" data-quick-prompt="Show my result">📋 Show my result</button>
+                <button type="button" class="query-chip" data-quick-prompt="What is my SGPA in Semester 4?">📊 SGPA in Semester 4</button>
+                <button type="button" class="query-chip" data-quick-prompt="What are my marks in Operating Systems?">📝 Marks in OS</button>
+                <button type="button" class="query-chip" data-quick-prompt="Which subject has my highest marks?">🌟 Highest Subject</button>
+                <button type="button" class="query-chip" data-quick-prompt="How many credits have I earned?">🏆 Credits Earned</button>
+                <button type="button" class="query-chip" data-quick-prompt="Compare my last two semesters.">⚖️ Compare Semesters</button>
+                <button type="button" class="query-chip" data-quick-prompt="Which subjects need improvement?">⚠️ Needs Improvement</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= MODAL 1: UPLOAD DOCUMENT MODAL ================= -->
+      <div id="docUploadModal" class="auth-modal" aria-hidden="true" hidden>
+        <div class="auth-dialog doc-upload-dialog" role="dialog" aria-modal="true">
+          <button id="docUploadModalClose" class="auth-close" type="button" aria-label="Close">×</button>
+          <div class="auth-header-badge">📁 Digital Document Locker</div>
+          <h2 id="docUploadModalTitle">Upload Document</h2>
+          <p class="auth-subtext">Upload your academic certificate, semester DMC, or student document.</p>
+
+          <form id="docUploadForm" class="auth-form" onsubmit="return false;">
+            <label>
+              <span>Target Folder <strong class="req-star">*</strong></span>
+              <select id="docTargetFolderSelect" class="styled-select">
+                <option value="auto">⚡ Auto-detect Folder via OCR</option>
+                <option value="results">📄 Folder 1: Results &amp; Marksheets</option>
+                <option value="dmc">📜 Folder 2: DMC (Detailed Marks Certificate)</option>
+                <option value="other">📁 Folder 3: Other Documents</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Document Title <small class="text-muted">(Optional)</small></span>
+              <input type="text" id="docUploadTitleInput" placeholder="e.g. 4th Sem Result, Semester 4 DMC, Internship Certificate" />
+            </label>
+
+            <div id="modalDropzone" class="ocr-dropzone">
+              <input type="file" id="modalFileInput" accept=".pdf,image/png,image/jpeg,image/jpg" hidden />
+              <div id="modalDropPrompt">
+                <div class="dropzone-icon">📤</div>
+                <p class="dropzone-main"><strong>Click to browse</strong> or drag &amp; drop file</p>
+                <span class="dropzone-sub">Supported formats: PDF, PNG, JPG, JPEG</span>
+              </div>
+              <div id="modalDropSelected" hidden class="dropzone-selected">
+                <span class="file-icon">📑</span>
+                <div class="file-meta">
+                  <strong id="modalSelectedFileName">filename.pdf</strong>
+                  <span id="modalSelectedFileSize">0 KB</span>
+                </div>
+                <button type="button" id="modalRemoveFileBtn" class="file-remove-btn">✕</button>
+              </div>
+            </div>
+
+            <div id="docUploadStatusBanner" class="ocr-status-banner" hidden>
+              <span class="status-indicator"></span>
+              <span id="docUploadStatusMsg">Uploading and analyzing document...</span>
+            </div>
+
+            <div class="modal-actions-row">
+              <button type="button" id="docUploadCancelBtn" class="lf-btn lf-btn-secondary">Cancel</button>
+              <button type="button" id="docUploadSubmitBtn" class="lf-btn lf-btn-primary" disabled>
+                <span class="btn-spinner" id="docUploadSpinner" hidden></span>
+                <span id="docUploadBtnText">Upload Document</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ================= MODAL 2: ACADEMIC OCR VERIFICATION MODAL ================= -->
+      <div id="marksheetVerifyModal" class="auth-modal" aria-hidden="true" hidden>
+        <div class="auth-dialog marksheet-verify-dialog" role="dialog" aria-modal="true">
+          <button id="marksheetVerifyClose" class="auth-close" type="button" aria-label="Close">×</button>
+          <div class="auth-header-badge badge-accent" id="verifyDocTypeBadge">⚡ Academic OCR Verification</div>
+          <h2 id="verifyModalTitle">Verify &amp; Confirm Academic Record</h2>
+          <p class="auth-subtext" id="verifyModalSubtitle">Please review and confirm the extracted values below before saving to your verified records. You can edit any unclear values.</p>
+
+          <div id="duplicateSemNotice" class="duplicate-notice" hidden>
+            <span>⚠️ Notice: A verified record for this semester already exists. Confirming will merge and update its marks and grades.</span>
+          </div>
+
+          <form id="marksheetVerifyForm" class="auth-form" onsubmit="return false;">
+            <input type="hidden" id="verifyDocId" />
+            <input type="hidden" id="verifyDocType" value="dmc" />
+
+            <div class="verify-fields-grid">
+              <label>
+                <span>Semester <strong class="req-star">*</strong></span>
+                <select id="verifySemester" class="styled-select" required>
+                  <option value="1">Semester 1</option>
+                  <option value="2">Semester 2</option>
+                  <option value="3">Semester 3</option>
+                  <option value="4">Semester 4</option>
+                  <option value="5">Semester 5</option>
+                  <option value="6">Semester 6</option>
+                  <option value="7">Semester 7</option>
+                  <option value="8">Semester 8</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Academic Session / Year</span>
+                <input type="text" id="verifySession" placeholder="e.g. 2024-2025" />
+              </label>
+
+              <!-- DMC Specific Fields -->
+              <div id="verifyDmcSpecificFields" class="verify-conditional-group col-span-full">
+                <div class="verify-fields-row">
+                  <label>
+                    <span>Semester SGPA <strong class="req-star">*</strong></span>
+                    <input type="number" id="verifySgpa" step="0.01" min="0" max="10" placeholder="e.g. 8.42" />
+                  </label>
+                  <label>
+                    <span>Cumulative CGPA <small class="text-muted">(Optional)</small></span>
+                    <input type="number" id="verifyCgpa" step="0.01" min="0" max="10" placeholder="e.g. 8.21" />
+                  </label>
+                  <label>
+                    <span>Total Credits <strong class="req-star">*</strong></span>
+                    <input type="number" id="verifyCredits" step="0.5" min="0" max="40" placeholder="e.g. 24" />
+                  </label>
+                </div>
+              </div>
+
+              <!-- Result Specific Fields -->
+              <div id="verifyResultSpecificFields" class="verify-conditional-group col-span-full" hidden>
+                <div class="verify-fields-row">
+                  <label>
+                    <span>Result Status <strong class="req-star">*</strong></span>
+                    <select id="verifyResultStatus" class="styled-select">
+                      <option value="PASS">PASS</option>
+                      <option value="RE-APPEAR">RE-APPEAR</option>
+                      <option value="FAIL">FAIL</option>
+                    </select>
+                  </label>
+                  <div class="verify-helper-text">
+                    <span>ℹ️ Results &amp; Marksheets capture obtained marks. SGPA and Total Credits are recorded via official DMCs.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subject Breakdown Table -->
+            <div class="verify-subjects-section">
+              <div class="verify-subs-header">
+                <strong>Extracted Subject Breakdown</strong>
+                <button type="button" id="addVerifySubjectRowBtn" class="lf-btn lf-btn-secondary btn-xs">+ Add Subject</button>
+              </div>
+
+              <div class="verify-table-wrap">
+                <table class="verify-subs-table">
+                  <thead id="verifySubsTableHead">
+                    <tr id="verifySubsHeaderRow">
+                      <th style="width: 20%;">Course Code</th>
+                      <th style="width: 36%;">Course Title</th>
+                      <th style="width: 14%;">Grade</th>
+                      <th style="width: 14%;" id="verifyMarksHeader">Marks</th>
+                      <th style="width: 16%;" id="verifyCreditsHeader">Credits</th>
+                      <th style="width: 8%;">Del</th>
+                    </tr>
+                  </thead>
+                  <tbody id="verifySubsTableBody">
+                    <!-- Dynamic Rows -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="modal-actions-row">
+              <button type="button" id="verifyCancelBtn" class="lf-btn lf-btn-secondary">Discard &amp; Cancel</button>
+              <button type="button" id="verifyConfirmBtn" class="lf-btn lf-btn-primary">
+                <span class="btn-spinner" id="verifySpinner" hidden></span>
+                <span>✓ Confirm &amp; Save to Academic Records</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ================= VIEW D: CHAT WORKSPACE ================= -->
+      <section id="workspace" class="workspace">
+        <!-- PART 2: CENTERED CONTINUOUS CHAT CONVERSATION -->
+        <main id="chatBox" class="chat-box">
+          <!-- Welcome / Empty Chat State with 8 Quick Action Cards -->
+          <div id="chatWelcomeState" class="chat-welcome">
+            <div class="welcome-header">
+              <!-- Dynamic 3D Holographic AI Core -->
+              <div class="orb-3d-container" id="ai3dOrb" aria-hidden="true" title="GNDEC 3D Interactive AI Core">
+                <canvas id="core3dCanvas" class="core-3d-canvas"></canvas>
+              </div>
+
+              <div class="welcome-badge">🤖 AI Chatbot For College Helpdesk</div>
+              <h2>How can I help you today?</h2>
+              <p>Ask in English, Hindi, or Punjabi about timetables, exams, hostels, fees, or official college notices.</p>
+            </div>
+
+            <div class="quick-action-grid">
+              <button type="button" class="quick-card" data-quick-query="Tell me about academic programs and B.Tech courses at GNDEC" data-tilt-3d="true">
+                <span class="qc-icon">📚</span>
+                <div class="qc-text">
+                  <strong>Academics</strong>
+                  <span>Programs &amp; curriculum</span>
+                </div>
+              </button>
+              <button type="button" class="quick-card" data-quick-query="Show me the latest CSE class timetable" data-tilt-3d="true">
+                <span class="qc-icon">🗓️</span>
+                <div class="qc-text">
+                  <strong>Timetable</strong>
+                  <span>Class &amp; lab schedules</span>
+                </div>
+              </button>
+              <button type="button" class="quick-card" data-quick-query="Give me the MSE datesheet of CSE" data-tilt-3d="true">
+                <span class="qc-icon">📝</span>
+                <div class="qc-text">
+                  <strong>Exams</strong>
+                  <span>MSE datesheet &amp; syllabus</span>
+                </div>
+              </button>
+              <button type="button" class="quick-card" data-quick-query="What are the boys and girls hostel facilities at GNDEC?" data-tilt-3d="true">
+                <span class="qc-icon">🏠</span>
+                <div class="qc-text">
+                  <strong>Hostel</strong>
+                  <span>Rooms, mess &amp; wardens</span>
+                </div>
+              </button>
+              <button type="button" class="quick-card" data-quick-query="Tell me about the GNDEC Central Library facilities and timings" data-tilt-3d="true">
+                <span class="qc-icon">📖</span>
+                <div class="qc-text">
+                  <strong>Library</strong>
+                  <span>OPAC, books &amp; hours</span>
+                </div>
+              </button>
+              <button type="button" class="quick-card" data-quick-query="What is the B.Tech fee structure and payment process at GNDEC?" data-tilt-3d="true">
+                <span class="qc-icon">💰</span>
+                <div class="qc-text">
+                  <strong>Fees</strong>
+                  <span>Tuition &amp; hostel fees</span>
+                </div>
+              </button>
+              <button type="button" class="quick-card" data-quick-query="What scholarships and financial aid schemes are available at GNDEC?" data-tilt-3d="true">
+                <span class="qc-icon">🎓</span>
+                <div class="qc-text">
+                  <strong>Scholarships</strong>
+                  <span>Merit &amp; govt schemes</span>
+                </div>
+              </button>
+              <button type="button" class="quick-card" data-quick-query="What are the latest notices on the CSE website?" data-tilt-3d="true">
+                <span class="qc-icon">📢</span>
+                <div class="qc-text">
+                  <strong>Notices</strong>
+                  <span>Latest live circulars</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Hidden placeholder for script.js backward compatibility -->
+            <div id="initialGreetingRow" style="display: none;" aria-hidden="true"></div>
+          </div>
+        </main>
+      </section>
+
+      <!-- PART 3: FIXED BOTTOM MODERN CHAT INPUT CONTAINER -->
       <footer class="inputbar">
-        <input
-          id="userInput"
-          type="text"
-          placeholder="Ask for a timetable, admission info, fees, hostel, results..."
-          autocomplete="off"
-        />
-        <button id="sendBtn">Send</button>
+        <div class="inputbar-inner">
+          <div id="voiceStatus" class="voice-status" aria-live="polite"></div>
+          <div class="modern-input-box">
+            <div class="lang-popover-wrap">
+              <button id="langPopoverBtn" class="lang-popover-btn" type="button" aria-label="Select language" title="Select response language">
+                <span class="lang-globe-icon">🌐</span>
+                <span id="langCurrentBadge" class="lang-current-label">Auto</span>
+              </button>
+              <div id="langPopover" class="lang-popover-menu" hidden>
+                <div class="lang-popover-header">🌐 Language</div>
+                <button type="button" class="lang-option active" data-lang="auto">
+                  <span class="lang-check">✓</span> Auto Detect
+                </button>
+                <button type="button" class="lang-option" data-lang="en">
+                  <span class="lang-check"></span> English
+                </button>
+                <button type="button" class="lang-option" data-lang="pa">
+                  <span class="lang-check"></span> ਪੰਜਾਬੀ (Punjabi)
+                </button>
+                <button type="button" class="lang-option" data-lang="pinglish">
+                  <span class="lang-check"></span> Pinglish (Roman Punjabi)
+                </button>
+                <button type="button" class="lang-option" data-lang="hi">
+                  <span class="lang-check"></span> हिंदी (Hindi)
+                </button>
+                <button type="button" class="lang-option" data-lang="hinglish">
+                  <span class="lang-check"></span> Hinglish (Roman Hindi)
+                </button>
+              </div>
+            </div>
+            <input
+              id="userInput"
+              type="text"
+              placeholder="Ask anything about GNDEC..."
+              autocomplete="off"
+            />
+            <div class="input-actions">
+              <button id="voiceBtn" class="voice-button" type="button" aria-label="Start voice input" title="Speak your question in English, Hindi, or Punjabi">
+                <span class="voice-pulse-ring" aria-hidden="true"></span>
+                <span class="voice-button-icon" aria-hidden="true">🎤</span>
+                <span id="voiceBtnText" class="sr-only">Voice</span>
+              </button>
+              <button id="sendBtn" class="send-button" type="button" title="Send message" aria-label="Send message">
+                <span>➤</span>
+              </button>
+            </div>
+          </div>
+          <div class="input-helper-hint">
+            <span>Ask about timetable, MSE datesheet, hostel, exams, fees, notices...</span>
+          </div>
+        </div>
       </footer>
     </div>
   </div>
 
-  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  <!-- ================= 3. AUTHENTICATION MODAL ================= -->
+  <div id="authModal" class="auth-modal" aria-hidden="true">
+    <div class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="studentFormTitle">
+      <button id="authClose" class="auth-close" type="button" aria-label="Close">×</button>
+
+      <!-- Student Login / Register / Forgot Password Form -->
+      <form id="studentAuthForm" class="auth-form" novalidate hidden>
+        <div class="auth-header-badge" id="studentHeaderBadge">🎓 Student Portal</div>
+        <h2 id="studentFormTitle">Student Sign In</h2>
+        <p class="auth-subtext" id="studentFormSubtext">Enter your registered college email and password to access the Student Portal.</p>
+
+        <!-- Mode switcher tabs: Sign In | Create Account -->
+        <div class="auth-switch" role="group" aria-label="Student account action" id="authSwitch">
+          <button type="button" class="auth-switch-active" data-student-mode="signin">Sign In</button>
+          <button type="button" data-student-mode="signup">Create Account</button>
+        </div>
+
+        <!-- SIGN UP EXTRA FIELDS -->
+        <div id="signupFieldsGroup" hidden>
+          <label id="studentNameWrap">
+            <span>Full Name <strong class="req-star">*</strong></span>
+            <div class="input-with-icon">
+              <span class="field-icon">👤</span>
+              <input id="studentFullName" type="text" autocomplete="name" placeholder="Enter your full name" />
+            </div>
+          </label>
+
+          <label id="studentPhoneWrap">
+            <span>Phone Number <small class="text-muted">(Optional)</small></span>
+            <div class="input-with-icon">
+              <span class="field-icon">📞</span>
+              <input id="studentPhone" type="tel" autocomplete="tel" placeholder="e.g. 9876543210" />
+            </div>
+          </label>
+        </div>
+
+        <!-- EMAIL / USERNAME -->
+        <label id="studentEmailWrap">
+          <span id="studentEmailLabel">College / Student Email <strong class="req-star">*</strong></span>
+          <div class="input-with-icon">
+            <span class="field-icon">✉️</span>
+            <input id="studentEmail" type="email" autocomplete="email" placeholder="yourname@gndec.ac.in" required />
+          </div>
+        </label>
+
+        <!-- PASSWORD with Show/Hide Toggle -->
+        <label id="studentPasswordWrap">
+          <span id="studentPasswordLabel">Password <strong class="req-star">*</strong></span>
+          <div class="input-with-icon password-input-wrap">
+            <span class="field-icon">🔒</span>
+            <input id="studentPassword" type="password" autocomplete="current-password" placeholder="Minimum 6 characters" required />
+            <button type="button" class="pwd-toggle-btn" aria-label="Toggle password visibility" data-target="studentPassword" title="Show or hide password">
+              <span class="eye-icon">👁️</span>
+            </button>
+          </div>
+        </label>
+
+        <!-- FORGOT PASSWORD LINK & REMEMBER ME (Shown in Sign In mode) -->
+        <div id="forgotPasswordRow" class="auth-extra-row">
+          <label class="remember-wrap">
+            <input type="checkbox" id="rememberMeCheckbox" checked />
+            <span>Remember me</span>
+          </label>
+          <button type="button" id="forgotPasswordBtn" class="auth-text-link">Forgot Password?</button>
+        </div>
+
+        <!-- FORGOT PASSWORD STEP 1: SEND OTP SECTION -->
+        <div id="forgotPasswordSection" class="forgot-box" hidden>
+          <div class="forgot-notice">
+            <span class="notice-icon">🔑</span>
+            <p>Enter your registered college email. We will send a 6-digit verification code to verify your identity.</p>
+          </div>
+          <button type="button" id="forgotSendOtpBtn" class="auth-submit">
+            <span class="btn-spinner" hidden></span>
+            <span class="btn-text">Send Verification Code</span>
+          </button>
+        </div>
+
+        <!-- FORGOT PASSWORD STEP 2: VERIFY OTP SECTION -->
+        <div id="verifyOtpSection" class="forgot-box" hidden>
+          <div class="forgot-notice">
+            <span class="notice-icon">✉️</span>
+            <div>
+              <p style="margin-bottom: 4px;">A 6-digit verification code has been sent to your registered email:</p>
+              <strong id="verifyTargetEmail" class="verify-email-chip">student@gndec.ac.in</strong>
+            </div>
+          </div>
+          <label>
+            <span>6-Digit Verification Code <strong class="req-star">*</strong></span>
+            <div class="input-with-icon">
+              <span class="field-icon">🔢</span>
+              <input id="resetOtpCode" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code" autocomplete="one-time-code" class="otp-code-input" />
+            </div>
+          </label>
+          <button type="button" id="verifyOtpBtn" class="auth-submit">
+            <span class="btn-spinner" hidden></span>
+            <span class="btn-text">Verify Code</span>
+          </button>
+          <div class="resend-row">
+            <button type="button" id="resetResendBtn" class="auth-text-link resend-link-btn">Didn't receive code? Resend Code</button>
+          </div>
+        </div>
+
+        <!-- FORGOT PASSWORD STEP 3: RESET PASSWORD SECTION -->
+        <div id="resetNewPasswordSection" class="reset-box" hidden>
+          <div class="forgot-notice">
+            <span class="notice-icon">🔒</span>
+            <p>Your code was verified successfully. Choose a strong new password for your account.</p>
+          </div>
+          <label>
+            <span>New Password <strong class="req-star">*</strong></span>
+            <div class="input-with-icon password-input-wrap">
+              <span class="field-icon">🔒</span>
+              <input id="resetNewPassword" type="password" autocomplete="new-password" placeholder="Minimum 6 characters" />
+              <button type="button" class="pwd-toggle-btn" aria-label="Toggle password visibility" data-target="resetNewPassword" title="Show or hide password">
+                <span class="eye-icon">👁️</span>
+              </button>
+            </div>
+          </label>
+          <label>
+            <span>Confirm New Password <strong class="req-star">*</strong></span>
+            <div class="input-with-icon password-input-wrap">
+              <span class="field-icon">🔒</span>
+              <input id="resetConfirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter new password" />
+              <button type="button" class="pwd-toggle-btn" aria-label="Toggle password visibility" data-target="resetConfirmPassword" title="Show or hide password">
+                <span class="eye-icon">👁️</span>
+              </button>
+            </div>
+          </label>
+          <button type="button" id="resetSubmitBtn" class="auth-submit">
+            <span class="btn-spinner" hidden></span>
+            <span class="btn-text">Reset Password</span>
+          </button>
+        </div>
+
+        <!-- LEGACY OTP SECTION (Preserved for automated tests and direct OTP sign-in) -->
+        <div id="otpSection" class="otp-box" hidden>
+          <label>
+            <span>6-Digit Email Verification OTP</span>
+            <input id="studentOtp" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code sent to email" autocomplete="one-time-code" />
+          </label>
+          <button type="button" id="studentResendOtpBtn" class="auth-link-btn">Didn't receive code? Resend OTP</button>
+        </div>
+
+        <!-- ALERT MESSAGE (Error / Success) -->
+        <div id="studentAuthAlert" class="auth-alert" hidden aria-live="polite">
+          <span class="alert-icon" id="studentAlertIcon">ℹ️</span>
+          <span id="studentAuthMessage" class="alert-text"></span>
+        </div>
+
+        <!-- MAIN SUBMIT BUTTON (For Sign In / Sign Up) -->
+        <div class="auth-actions-group" id="mainAuthActionGroup">
+          <button id="studentSubmitButton" class="auth-submit" type="submit">
+            <span class="btn-spinner" hidden></span>
+            <span class="btn-text" id="studentSubmitText">Sign In</span>
+          </button>
+          <button id="studentOtpToggleBtn" class="auth-link-btn" type="button" hidden></button>
+        </div>
+
+        <!-- FOOTER NAVIGATION SWITCHES -->
+        <div class="auth-footer-nav" id="authFooterNav">
+          <p id="footerSigninPrompt">
+            Don't have an account? <button type="button" class="auth-nav-link" data-switch-to="signup">Create Account / Sign Up</button>
+          </p>
+          <p id="footerSignupPrompt" hidden>
+            Already have an account? <button type="button" class="auth-nav-link" data-switch-to="signin">Sign In</button>
+          </p>
+          <p id="footerForgotPrompt" hidden>
+            Remembered your password? <button type="button" class="auth-nav-link" data-switch-to="signin">Back to Sign In</button>
+          </p>
+          <div class="auth-return-row">
+            <button type="button" class="auth-return-btn">← Back to All Access Modules</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Admin Login Form -->
+      <form id="adminAuthForm" class="auth-form" novalidate hidden>
+        <div class="auth-header-badge admin-badge">🛡️ Administration</div>
+        <h2>Administrative Sign In</h2>
+        <p class="auth-subtext">Authorized personnel access for GNDEC Helpdesk &amp; Campus Care verification.</p>
+
+        <label>
+          <span>Administrative ID or Email</span>
+          <div class="input-with-icon">
+            <span class="field-icon">🛡️</span>
+            <input id="adminEmail" type="text" autocomplete="username" placeholder="admin.demo or admin@gndec.ac.in" required />
+          </div>
+        </label>
+        <label>
+          <span>Password</span>
+          <div class="input-with-icon password-input-wrap">
+            <span class="field-icon">🔒</span>
+            <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter admin password" required />
+            <button type="button" class="pwd-toggle-btn" aria-label="Toggle password visibility" data-target="adminPassword" title="Show or hide password">
+              <span class="eye-icon">👁️</span>
+            </button>
+          </div>
+        </label>
+
+        <div id="adminAuthAlert" class="auth-alert auth-alert-error" hidden aria-live="polite">
+          <span class="alert-icon">⚠️</span>
+          <span id="adminAuthMessage" class="alert-text"></span>
+        </div>
+
+        <button class="auth-submit" id="adminSubmitBtn" type="submit">
+          <span class="btn-spinner" hidden></span>
+          <span class="btn-text">Sign In to Administration</span>
+        </button>
+        <div class="auth-return-row">
+          <button type="button" class="auth-return-btn">← Back to All Access Modules</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{{ url_for('static', filename='three.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='script.js') }}?v=20261119_layout_fix"></script>
 </body>
 </html>

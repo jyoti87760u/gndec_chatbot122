@@ -1,0 +1,32 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+
+# Environment and sensitive files
+.env
+.env.*
+
+# Logs
+*.log
+server.err.log
+server.out.log
+
+# Caches and runtime storage
+data/tts_cache/
+data/timetable_cache/
+data/otp_store.json
+evaluation_results.json
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

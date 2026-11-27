@@ -1,0 +1,1186 @@
+{
+  "student.demo@gndec.ac.in": {
+    "student_name": "Gurpreet Singh",
+    "urn": "2104101",
+    "branch": "Computer Science & Engineering",
+    "semesters": {
+      "3": {
+        "semester": 3,
+        "sgpa": 8.12,
+        "cgpa": 8.12,
+        "total_credits": 22.0,
+        "academic_year": "2023-2024",
+        "result_status": "PASS",
+        "uploaded_at": "2026-11-19T04:33:00.461287+00:00",
+        "source_filename": "sem3_sample.pdf",
+        "subjects": [
+          {
+            "code": "CS-14301",
+            "name": "Data Structures",
+            "grade": "A+",
+            "marks": 88,
+            "credits": 4
+          },
+          {
+            "code": "CS-14302",
+            "name": "Discrete Mathematics",
+            "grade": "B",
+            "marks": 65,
+            "credits": 4
+          },
+          {
+            "code": "CS-14303",
+            "name": "Digital Electronics",
+            "grade": "A",
+            "marks": 78,
+            "credits": 4
+          },
+          {
+            "code": "CS-14304",
+            "name": "Object Oriented Programming",
+            "grade": "A+",
+            "marks": 89,
+            "credits": 4
+          },
+          {
+            "code": "CS-14305",
+            "name": "Data Structures Lab",
+            "grade": "O",
+            "marks": 95,
+            "credits": 2
+          }
+        ]
+      },
+      "4": {
+        "semester": 4,
+        "sgpa": 8.58,
+        "cgpa": 8.35,
+        "total_credits": 24.0,
+        "academic_year": "2024-2025",
+        "result_status": "PASS",
+        "uploaded_at": "2026-11-19T04:33:00.475043+00:00",
+        "source_filename": "sem4_sample.pdf",
+        "subjects": [
+          {
+            "code": "CS-14401",
+            "name": "Operating Systems",
+            "grade": "A+",
+            "marks": 87,
+            "credits": 4
+          },
+          {
+            "code": "CS-14402",
+            "name": "Database Management Systems",
+            "grade": "A+",
+            "marks": 91,
+            "credits": 4
+          },
+          {
+            "code": "CS-14403",
+            "name": "Computer Networks",
+            "grade": "B+",
+            "marks": 74,
+            "credits": 4
+          },
+          {
+            "code": "CS-14404",
+            "name": "Design & Analysis of Algorithms",
+            "grade": "A",
+            "marks": 82,
+            "credits": 4
+          },
+          {
+            "code": "CS-14405",
+            "name": "DBMS Lab",
+            "grade": "O",
+            "marks": 96,
+            "credits": 2
+          }
+        ]
+      }
+    },
+    "overall_cgpa": 8.35,
+    "total_credits": 46.0,
+    "last_updated": "2026-11-19T04:33:00.475092+00:00"
+  },
+  "aman.singh@gndec.ac.in": {
+    "student_name": "Aman Singh",
+    "urn": "2104234",
+    "branch": "Computer Science & Engineering",
+    "semesters": {
+      "4": {
+        "semester": 4,
+        "sgpa": 8.65,
+        "cgpa": 8.42,
+        "total_credits": 24.0,
+        "academic_year": "2024-2025",
+        "result_status": "PASS",
+        "uploaded_at": "2026-11-19T04:34:26.813787+00:00",
+        "source_filename": "Uploaded Marksheet",
+        "subjects": [
+          {
+            "code": "CS-14401",
+            "name": "Operating Systems",
+            "grade": "A+",
+            "marks": 89,
+            "credits": 4
+          },
+          {
+            "code": "CS-14402",
+            "name": "Database Management Systems",
+            "grade": "A+",
+            "marks": 92,
+            "credits": 4
+          },
+          {
+            "code": "CS-14403",
+            "name": "Computer Networks",
+            "grade": "B+",
+            "marks": 75,
+            "credits": 4
+          },
+          {
+            "code": "CS-14404",
+            "name": "Design & Analysis of Algorithms",
+            "grade": "A",
+            "marks": 84,
+            "credits": 4
+          }
+        ]
+      },
+      "2": {
+        "semester": 2,
+        "sgpa": 8.15,
+        "cgpa": 8.15,
+        "total_credits": 22.0,
+        "academic_year": "2024-2025",
+        "doc_id": "doc_113ea9c246e7",
+        "verified_at": "2026-11-19T09:11:19.341787+00:00",
+        "subjects": [
+          {
+            "code": "CS-102",
+            "name": "Object Oriented Programming",
+            "marks": 88,
+            "grade": "A+",
+            "credits": 4
+          },
+          {
+            "code": "CS-104",
+            "name": "Digital Circuits",
+            "marks": 74,
+            "grade": "B+",
+            "credits": 4
+          },
+          {
+            "code": "MA-102",
+            "name": "Mathematics II",
+            "marks": 92,
+            "grade": "O",
+            "credits": 4
+          },
+          {
+            "code": "CS-106",
+            "name": "Data Structures Lab",
+            "marks": 90,
+            "grade": "A+",
+            "credits": 2
+          },
+          {
+            "code": "HU-102",
+            "name": "Communication Skills",
+            "marks": 68,
+            "grade": "B",
+            "credits": 3
+          }
+        ]
+      }
+    },
+    "overall_cgpa": 8.41,
+    "total_credits": 46.0,
+    "last_updated": "2026-11-19T09:11:19.571375+00:00",
+    "documents": [
+      {
+        "id": "doc_14ec8b9d1cfb",
+        "name": "TechCorp Internship",
+        "original_filename": "internship_certificate.pdf",
+        "disk_filename": "doc_14ec8b9d1cfb_internship_certificate.pdf",
+        "url": "/static/uploads/documents/doc_14ec8b9d1cfb_internship_certificate.pdf",
+        "folder": "other",
+        "file_size": 76,
+        "file_ext": "pdf",
+        "uploaded_at": "2026-11-19T09:10:14.546336+00:00",
+        "status": "stored",
+        "semester": null
+      },
+      {
+        "id": "doc_1c577db8ca20",
+        "name": "TechCorp Internship",
+        "original_filename": "internship_certificate.pdf",
+        "disk_filename": "doc_1c577db8ca20_internship_certificate.pdf",
+        "url": "/static/uploads/documents/doc_1c577db8ca20_internship_certificate.pdf",
+        "folder": "other",
+        "file_size": 76,
+        "file_ext": "pdf",
+        "uploaded_at": "2026-11-19T09:10:32.618044+00:00",
+        "status": "stored",
+        "semester": null
+      }
+    ]
+  },
+  "jyoti9344388@gmail.com": {
+    "student_name": "JYOTI",
+    "urn": "2302572",
+    "branch": "B.Tech. (Computer Science and Engineering)",
+    "semesters": {
+      "2": {
+        "semester": 2,
+        "sgpa": 8.25,
+        "cgpa": 8.25,
+        "total_credits": 32.0,
+        "academic_year": "2024-2025",
+        "result_status": "PASS",
+        "result_doc_id": null,
+        "dmc_doc_id": "doc_e94a43bffbb2",
+        "subjects": [
+          {
+            "code": "BSC-101",
+            "name": "Physics T h e o r y   +",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "BSC-102",
+            "name": "hysics Lab  r a c t ic a l  B +",
+            "marks": null,
+            "max_marks": null,
+            "grade": "P",
+            "credits": 2
+          },
+          {
+            "code": "BSC-103",
+            "name": "Mathematics-I T h e o r y   +",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "ESC-101",
+            "name": "Basic Electrical Engineering T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "ESC-102",
+            "name": "Basic Electrical Engineering Laboratory  r a c t i c a l  A +",
+            "marks": null,
+            "max_marks": null,
+            "grade": "P",
+            "credits": 2
+          },
+          {
+            "code": "ESC-103",
+            "name": "Engineering Graphics and Design T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "HSMC-103",
+            "name": "Principles of Engineering Economics and Management T h e o r y   +",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "BSC-104",
+            "name": "Mathematics-II T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B",
+            "credits": 4
+          },
+          {
+            "code": "BSC-105",
+            "name": "Chemistry T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B",
+            "credits": 4
+          },
+          {
+            "code": "BSC-106",
+            "name": "Chemistry Lab  r a c t i c a l  O",
+            "marks": null,
+            "max_marks": null,
+            "grade": "P",
+            "credits": 2
+          },
+          {
+            "code": "ESC-104",
+            "name": "Programming for Problem Solving T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B",
+            "credits": 4
+          },
+          {
+            "code": "ESC-105",
+            "name": "rogramming for roblem Solving Laboratory  r a c t i c a l  O",
+            "marks": null,
+            "max_marks": null,
+            "grade": "P",
+            "credits": 2
+          },
+          {
+            "code": "ESC-106",
+            "name": "Manufacturing ractices  r a c t i c a l  A",
+            "marks": null,
+            "max_marks": null,
+            "grade": "P",
+            "credits": 4
+          },
+          {
+            "code": "HSMC-101",
+            "name": "English T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B",
+            "credits": 4
+          },
+          {
+            "code": "HSMC-102",
+            "name": "English Laboratory  r a c t i c a l  O",
+            "marks": null,
+            "max_marks": null,
+            "grade": "P",
+            "credits": 2
+          },
+          {
+            "code": "MPD-101",
+            "name": "Mentoring and rofessional Development  r a c t i c a l  O",
+            "marks": null,
+            "max_marks": null,
+            "grade": "P",
+            "credits": 4
+          },
+          {
+            "code": "BSCS-101",
+            "name": "Mathematics-III T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "O",
+            "credits": 4
+          },
+          {
+            "code": "ESCS-101",
+            "name": "Digital Electronics T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-101",
+            "name": "Object Oriented Programming T h e o r y   +",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-102",
+            "name": "Computer Networks T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "PRCS-101",
+            "name": "Seminar and Technical Report Writing for Engineers  r a c t i c a l  A +",
+            "marks": null,
+            "max_marks": null,
+            "grade": "P",
+            "credits": 4
+          },
+          {
+            "code": "TR-101",
+            "name": "Training-I  r a c t i c a l  A +",
+            "marks": null,
+            "max_marks": null,
+            "grade": "P",
+            "credits": 4
+          },
+          {
+            "code": "MCCS-101",
+            "name": "Environmental Sciences T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "O",
+            "credits": 4
+          },
+          {
+            "code": "MPD-102",
+            "name": "Mentoring and rofessional Development  r a c t i c a l  O",
+            "marks": null,
+            "max_marks": null,
+            "grade": "P",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-103",
+            "name": "Discrete Mathematics T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-104",
+            "name": "Computer Architecture and Microprocessor T h e o r y   +",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-105",
+            "name": "Operating Systems T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-106",
+            "name": "Data Structures T h e o r y   +",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-107",
+            "name": "Software Engineering T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-108",
+            "name": "rtificial Intelligence T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-109",
+            "name": "Database Management systems T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-110",
+            "name": "Formal Language and Automata Theory T h e o r y   +",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-111",
+            "name": "Design and nalysis of lgorithms T h e o r y   +",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "PECS-125",
+            "name": "System Programming T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "TR-102",
+            "name": "Training-II  r a c t i c a l  A +",
+            "marks": null,
+            "max_marks": null,
+            "grade": "P",
+            "credits": 4
+          },
+          {
+            "code": "MPD-103",
+            "name": "Mentoring and rofessional Development  r a c t i c a l  O",
+            "marks": null,
+            "max_marks": null,
+            "grade": "P",
+            "credits": 4
+          },
+          {
+            "code": "OECE-103",
+            "name": "Project Management and Monitoring T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-112",
+            "name": "Compiler Design T h e o r y   +",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-113",
+            "name": "Computer Graphics T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-114",
+            "name": "Machine Learning T h e o r y",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-115",
+            "name": "Cyber Security T h e o r y   +",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "PECS-120",
+            "name": "Natural Language Processing T h e o r y   +",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B",
+            "credits": 4
+          },
+          {
+            "code": "PRCS-102",
+            "name": "Minor roject  r a c t i c a l  A +",
+            "marks": null,
+            "max_marks": null,
+            "grade": "P",
+            "credits": 4
+          }
+        ],
+        "last_updated": "2026-11-25T06:52:31.142060+00:00"
+      },
+      "5": {
+        "semester": 5,
+        "sgpa": 7.71,
+        "cgpa": null,
+        "total_credits": 21.0,
+        "academic_year": "2025-2026",
+        "result_status": "PASS",
+        "result_doc_id": null,
+        "dmc_doc_id": "doc_b83503ac5819",
+        "subjects": [
+          {
+            "code": "LPCCS-106",
+            "name": "Artificial Intelligence Laboratory",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A+",
+            "credits": 1
+          },
+          {
+            "code": "LPCCS-107",
+            "name": "Database Management",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A+",
+            "credits": 1
+          },
+          {
+            "code": "LPCCS-108",
+            "name": "Design and Analysis of Algorithms Laboratory",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A+",
+            "credits": 1
+          },
+          {
+            "code": "MCI-102",
+            "name": "Constitution of India",
+            "marks": null,
+            "max_marks": null,
+            "grade": "O",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-108",
+            "name": "Artificial Intelligence",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B",
+            "credits": 3
+          },
+          {
+            "code": "PCCS-109",
+            "name": "Database Management systems",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B+",
+            "credits": 3
+          },
+          {
+            "code": "PCCS-110",
+            "name": "Formal Language and Automata Theory",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B+",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-111",
+            "name": "Design and Analysis of Algorithms",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "PECS-116",
+            "name": "Information Retrieval",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A+",
+            "credits": 3
+          },
+          {
+            "code": "TR-102",
+            "name": "Training-II",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A+",
+            "credits": 1
+          }
+        ],
+        "last_updated": "2026-11-20T13:09:17.320737+00:00"
+      },
+      "4": {
+        "semester": 4,
+        "sgpa": 7.3,
+        "cgpa": null,
+        "total_credits": 23.0,
+        "academic_year": "2024-2025",
+        "result_status": "PASS",
+        "result_doc_id": null,
+        "dmc_doc_id": "doc_0a1002705191",
+        "subjects": [
+          {
+            "code": "LPCCS-103",
+            "name": "Computer Architecture and Microprocessor Laboratory",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A+",
+            "credits": 1
+          },
+          {
+            "code": "LPCCS-104",
+            "name": "Operating Systems Laboratory",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A+",
+            "credits": 1
+          },
+          {
+            "code": "LPCCS-105",
+            "name": "Data Structures Laboratory",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A+",
+            "credits": 2
+          },
+          {
+            "code": "MCCS-101",
+            "name": "Environmental Sciences",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "MPD-102",
+            "name": "Mentoring and Professional Development",
+            "marks": null,
+            "max_marks": null,
+            "grade": "O",
+            "credits": 1
+          },
+          {
+            "code": "PCCS-103",
+            "name": "Discrete Mathematics",
+            "marks": null,
+            "max_marks": null,
+            "grade": "C",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-104",
+            "name": "Computer Architecture and Microprocessor",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B+",
+            "credits": 3
+          },
+          {
+            "code": "PCCS-105",
+            "name": "Operating Systems",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-106",
+            "name": "Data Structures",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B+",
+            "credits": 3
+          },
+          {
+            "code": "PCCS-107",
+            "name": "Software Engineering",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B+",
+            "credits": 4
+          }
+        ],
+        "last_updated": "2026-11-20T13:09:38.421258+00:00"
+      },
+      "3": {
+        "semester": 3,
+        "sgpa": 7.23,
+        "cgpa": null,
+        "total_credits": 22.0,
+        "academic_year": "2024-2025",
+        "result_status": "PASS",
+        "result_doc_id": null,
+        "dmc_doc_id": "doc_62163f4deb2d",
+        "subjects": [
+          {
+            "code": "BSCS-101",
+            "name": "Mathematics-III",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B",
+            "credits": 4
+          },
+          {
+            "code": "ESCS-101",
+            "name": "Digital Electronics",
+            "marks": null,
+            "max_marks": null,
+            "grade": "C",
+            "credits": 3
+          },
+          {
+            "code": "HSMCS-101",
+            "name": "Human Values and Professional Ethics",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A+",
+            "credits": 3
+          },
+          {
+            "code": "LESCS-101",
+            "name": "Digital Electronics Laboratory",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 1
+          },
+          {
+            "code": "LPCCS-101",
+            "name": "Object Oriented Programming Laboratory",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 2
+          },
+          {
+            "code": "LPCCS-102",
+            "name": "Computer Networks Laboratory",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 1
+          },
+          {
+            "code": "PCCS-101",
+            "name": "Object Oriented Programming",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B+",
+            "credits": 3
+          },
+          {
+            "code": "PCCS-102",
+            "name": "Computer Networks",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 3
+          },
+          {
+            "code": "PRCS-101",
+            "name": "Seminar and Technical Report Writing for Engineers",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 1
+          },
+          {
+            "code": "TR-101",
+            "name": "Training-I",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 1
+          }
+        ],
+        "last_updated": "2026-11-20T13:09:57.537327+00:00"
+      },
+      "1": {
+        "semester": 1,
+        "sgpa": 6.45,
+        "cgpa": null,
+        "total_credits": 20.0,
+        "academic_year": "2023-2024",
+        "result_status": "PASS",
+        "result_doc_id": null,
+        "dmc_doc_id": "doc_21b690306dad",
+        "subjects": [
+          {
+            "code": "BSC-104",
+            "name": "Mathematics-II",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B",
+            "credits": 4
+          },
+          {
+            "code": "BSC-105",
+            "name": "Chemistry",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B",
+            "credits": 4
+          },
+          {
+            "code": "BSC-106",
+            "name": "Chemistry Lab",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A+",
+            "credits": 1
+          },
+          {
+            "code": "ESC-104",
+            "name": "Programming for Problem Solving",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B",
+            "credits": 4
+          },
+          {
+            "code": "ESC-105",
+            "name": "Programming for Problem Solving Laboratory",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 1
+          },
+          {
+            "code": "ESC-106",
+            "name": "Manufacturing Practices",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B+",
+            "credits": 2
+          },
+          {
+            "code": "HSMC-101",
+            "name": "English",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B",
+            "credits": 3
+          },
+          {
+            "code": "HSMC-102",
+            "name": "English Laboratory",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 1
+          }
+        ],
+        "last_updated": "2026-11-20T13:10:51.219934+00:00"
+      },
+      "6": {
+        "semester": 6,
+        "sgpa": 8.36,
+        "cgpa": null,
+        "total_credits": 25.0,
+        "academic_year": "2025-2026",
+        "result_status": "PASS",
+        "result_doc_id": null,
+        "dmc_doc_id": "doc_86adc7aaba04",
+        "subjects": [
+          {
+            "code": "LPCCS-109",
+            "name": "Computer Graphics Laboratory",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A+",
+            "credits": 1
+          },
+          {
+            "code": "LPCCS-110",
+            "name": "Machine Learning Laboratory",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A+",
+            "credits": 1
+          },
+          {
+            "code": "LPECS-110",
+            "name": "Natural Language Processing Laboratory",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 1
+          },
+          {
+            "code": "MPD-103",
+            "name": "Mentoring and Professional Development",
+            "marks": null,
+            "max_marks": null,
+            "grade": "O",
+            "credits": 1
+          },
+          {
+            "code": "OECE-103",
+            "name": "Project Management and Monitoring",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 3
+          },
+          {
+            "code": "PCCS-112",
+            "name": "Compiler Design",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A+",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-113",
+            "name": "Computer Graphics",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 4
+          },
+          {
+            "code": "PCCS-114",
+            "name": "Machine Learning",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A",
+            "credits": 3
+          },
+          {
+            "code": "PCCS-115",
+            "name": "Cyber Security",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A+",
+            "credits": 3
+          },
+          {
+            "code": "PECS-120",
+            "name": "Natural Language Processing",
+            "marks": null,
+            "max_marks": null,
+            "grade": "B+",
+            "credits": 3
+          },
+          {
+            "code": "PRCS-102",
+            "name": "Minor Project",
+            "marks": null,
+            "max_marks": null,
+            "grade": "A+",
+            "credits": 1
+          }
+        ],
+        "last_updated": "2026-11-25T06:27:16.302378+00:00"
+      }
+    },
+    "overall_cgpa": 7.63,
+    "total_credits": 143.0,
+    "last_updated": "2026-11-25T06:52:31.144580+00:00",
+    "documents": [
+      {
+        "id": "doc_e4b9dd3cc95c",
+        "name": "Semester 2 DMC",
+        "original_filename": "sumit.pdf",
+        "disk_filename": "doc_e4b9dd3cc95c_sumit.pdf",
+        "url": "/static/uploads/documents/doc_e4b9dd3cc95c_sumit.pdf",
+        "folder": "dmc",
+        "file_size": 816665,
+        "file_ext": "pdf",
+        "uploaded_at": "2026-11-19T12:11:20.825290+00:00",
+        "status": "verified",
+        "semester": 2
+      },
+      {
+        "id": "doc_b4a2784f9511",
+        "name": "Semester 2 DMC",
+        "original_filename": "c29e34ec-b956-4a46-a4a9-3c05bb05fe06.pdf.pdf",
+        "disk_filename": "doc_b4a2784f9511_c29e34ec-b956-4a46-a4a9-3c05bb05fe06.pdf.pdf",
+        "url": "/static/uploads/documents/doc_b4a2784f9511_c29e34ec-b956-4a46-a4a9-3c05bb05fe06.pdf.pdf",
+        "folder": "dmc",
+        "file_size": 181396,
+        "file_ext": "pdf",
+        "uploaded_at": "2026-11-20T13:05:21.209450+00:00",
+        "status": "verified",
+        "semester": 2
+      },
+      {
+        "id": "doc_e146c95fb318",
+        "name": "Semester 6 DMC",
+        "original_filename": "c29e34ec-b956-4a46-a4a9-3c05bb05fe06.pdf.pdf",
+        "disk_filename": "doc_e146c95fb318_c29e34ec-b956-4a46-a4a9-3c05bb05fe06.pdf.pdf",
+        "url": "/static/uploads/documents/doc_e146c95fb318_c29e34ec-b956-4a46-a4a9-3c05bb05fe06.pdf.pdf",
+        "folder": "dmc",
+        "file_size": 181396,
+        "file_ext": "pdf",
+        "uploaded_at": "2026-11-20T13:08:38.115665+00:00",
+        "status": "verified",
+        "semester": 6
+      },
+      {
+        "id": "doc_b83503ac5819",
+        "name": "Semester 5 DMC",
+        "original_filename": "d1cb36bf-f574-43d2-85b4-9f67ce407c03.pdf (1).pdf",
+        "disk_filename": "doc_b83503ac5819_d1cb36bf-f574-43d2-85b4-9f67ce407c03.pdf__1_.pdf",
+        "url": "/static/uploads/documents/doc_b83503ac5819_d1cb36bf-f574-43d2-85b4-9f67ce407c03.pdf__1_.pdf",
+        "folder": "dmc",
+        "file_size": 165430,
+        "file_ext": "pdf",
+        "uploaded_at": "2026-11-20T13:09:05.323443+00:00",
+        "status": "verified",
+        "semester": 5
+      },
+      {
+        "id": "doc_0a1002705191",
+        "name": "Semester 4 DMC",
+        "original_filename": "63e088d8-4e51-414c-b9f0-bf7c63d438b7.pdf (1).pdf",
+        "disk_filename": "doc_0a1002705191_63e088d8-4e51-414c-b9f0-bf7c63d438b7.pdf__1_.pdf",
+        "url": "/static/uploads/documents/doc_0a1002705191_63e088d8-4e51-414c-b9f0-bf7c63d438b7.pdf__1_.pdf",
+        "folder": "dmc",
+        "file_size": 165566,
+        "file_ext": "pdf",
+        "uploaded_at": "2026-11-20T13:09:23.942142+00:00",
+        "status": "verified",
+        "semester": 4
+      },
+      {
+        "id": "doc_62163f4deb2d",
+        "name": "Semester 3 DMC",
+        "original_filename": "8bcbcdb5-8cb0-4ec9-9c50-e9caffe2c004.pdf (1).pdf",
+        "disk_filename": "doc_62163f4deb2d_8bcbcdb5-8cb0-4ec9-9c50-e9caffe2c004.pdf__1_.pdf",
+        "url": "/static/uploads/documents/doc_62163f4deb2d_8bcbcdb5-8cb0-4ec9-9c50-e9caffe2c004.pdf__1_.pdf",
+        "folder": "dmc",
+        "file_size": 165291,
+        "file_ext": "pdf",
+        "uploaded_at": "2026-11-20T13:09:45.306283+00:00",
+        "status": "verified",
+        "semester": 3
+      },
+      {
+        "id": "doc_5473f8d47055",
+        "name": "Semester 2 DMC",
+        "original_filename": "53c99a18-95b9-4135-9ec9-450567802611.pdf (1).pdf",
+        "disk_filename": "doc_5473f8d47055_53c99a18-95b9-4135-9ec9-450567802611.pdf__1_.pdf",
+        "url": "/static/uploads/documents/doc_5473f8d47055_53c99a18-95b9-4135-9ec9-450567802611.pdf__1_.pdf",
+        "folder": "dmc",
+        "file_size": 162834,
+        "file_ext": "pdf",
+        "uploaded_at": "2026-11-20T13:10:13.491942+00:00",
+        "status": "verified",
+        "semester": 2
+      },
+      {
+        "id": "doc_21b690306dad",
+        "name": "Semester 1 DMC",
+        "original_filename": "53c99a18-95b9-4135-9ec9-450567802611.pdf (1).pdf",
+        "disk_filename": "doc_21b690306dad_53c99a18-95b9-4135-9ec9-450567802611.pdf__1_.pdf",
+        "url": "/static/uploads/documents/doc_21b690306dad_53c99a18-95b9-4135-9ec9-450567802611.pdf__1_.pdf",
+        "folder": "dmc",
+        "file_size": 162834,
+        "file_ext": "pdf",
+        "uploaded_at": "2026-11-20T13:10:35.041275+00:00",
+        "status": "verified",
+        "semester": 1
+      },
+      {
+        "id": "doc_86adc7aaba04",
+        "name": "Semester 6 DMC",
+        "original_filename": "sem6.pdf",
+        "disk_filename": "doc_86adc7aaba04_sem6.pdf",
+        "url": "/static/uploads/documents/doc_86adc7aaba04_sem6.pdf",
+        "folder": "dmc",
+        "file_size": 181396,
+        "file_ext": "pdf",
+        "uploaded_at": "2026-11-25T06:27:01.791096+00:00",
+        "status": "verified",
+        "semester": 6
+      },
+      {
+        "id": "doc_e94a43bffbb2",
+        "name": "Semester 2 DMC",
+        "original_filename": "sem6.pdf",
+        "disk_filename": "doc_e94a43bffbb2_sem6.pdf",
+        "url": "/static/uploads/documents/doc_e94a43bffbb2_sem6.pdf",
+        "folder": "dmc",
+        "file_size": 181396,
+        "file_ext": "pdf",
+        "uploaded_at": "2026-11-25T06:51:56.773333+00:00",
+        "status": "verified",
+        "semester": 2
+      }
+    ]
+  }
+}

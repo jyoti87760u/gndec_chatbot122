@@ -7,58 +7,189 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}?v=20261005_2" />
 </head>
 <body>
   <div class="admin-shell">
     <header class="admin-topbar">
       <div>
         <p class="eyebrow">Administration</p>
-        <h1>GNDEC Request Dashboard</h1>
-        <p class="subcopy">Review student document approval requests, update statuses, and keep admin notes in one place.</p>
+        <h1>GNDEC Administrative Portal</h1>
+        <p class="subcopy">Review student document approval requests, manage campus Lost &amp; Found reports, and configure collection instructions.</p>
       </div>
-      <a href="/" class="back-link">Back to Chatbot</a>
+      <div class="topbar-actions">
+        <a href="/" class="back-link">Back to Chatbot</a>
+      </div>
     </header>
 
-    <section class="stats-grid" id="statsGrid">
-      <div class="stat-card">
-        <span>Total Requests</span>
-        <strong id="statTotal">0</strong>
-      </div>
-      <div class="stat-card">
-        <span>Submitted</span>
-        <strong id="statSubmitted">0</strong>
-      </div>
-      <div class="stat-card">
-        <span>Under Review</span>
-        <strong id="statReview">0</strong>
-      </div>
-      <div class="stat-card">
-        <span>Approved</span>
-        <strong id="statApproved">0</strong>
-      </div>
-    </section>
+    <!-- Admin Section Tabs -->
+    <nav class="admin-nav-tabs" role="tablist">
+      <button type="button" class="admin-tab-btn active" data-admin-tab="requests">
+        📄 Document Requests
+      </button>
+      <button type="button" class="admin-tab-btn" data-admin-tab="lost-found">
+        🔍 Lost &amp; Found Management <span id="adminLfBadge" class="admin-tab-count" hidden>0</span>
+      </button>
+      <button type="button" class="admin-tab-btn" data-admin-tab="email-otp">
+        📧 Email OTP (SMTP) Setup
+      </button>
+    </nav>
 
-    <section class="admin-layout">
-      <aside class="admin-sidecard">
-        <h2>How To Use</h2>
-        <ul>
-          <li>Open any request card below.</li>
-          <li>Set the latest status from the dropdown.</li>
-          <li>Add an internal note for the office team.</li>
-          <li>Click update to save the admin action.</li>
-        </ul>
-      </aside>
-
-      <main>
-        <div id="adminMessage" class="admin-message">Admin backend is ready. Latest requests will appear below.</div>
-        <div id="adminRequestList" class="admin-request-list">
-          <div class="admin-empty">No requests submitted yet.</div>
+    <!-- SECTION 1: Document Requests (Existing) -->
+    <div id="adminSectionRequests" class="admin-section-pane">
+      <section class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+          <span>Total Requests</span>
+          <strong id="statTotal">0</strong>
         </div>
-      </main>
-    </section>
+        <div class="stat-card">
+          <span>Submitted</span>
+          <strong id="statSubmitted">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Under Review</span>
+          <strong id="statReview">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Approved</span>
+          <strong id="statApproved">0</strong>
+        </div>
+      </section>
+
+      <section class="admin-layout">
+        <aside class="admin-sidecard">
+          <h2>How To Use</h2>
+          <ul>
+            <li>Open any request card below.</li>
+            <li>Set the latest status from the dropdown.</li>
+            <li>Add an internal note for the office team.</li>
+            <li>Click update to save the admin action.</li>
+          </ul>
+        </aside>
+
+        <main>
+          <div id="adminMessage" class="admin-message">Admin backend is ready. Latest requests will appear below.</div>
+          <div id="adminRequestList" class="admin-request-list">
+            <div class="admin-empty">No requests submitted yet.</div>
+          </div>
+        </main>
+      </section>
+    </div>
+
+    <!-- SECTION 2: Lost & Found Management -->
+    <div id="adminSectionLostFound" class="admin-section-pane" hidden>
+      <!-- LF Stats Bar -->
+      <section class="stats-grid lf-stats-grid">
+        <div class="stat-card">
+          <span>Total Items</span>
+          <strong id="lfStatTotal">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Lost Items</span>
+          <strong id="lfStatLost">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Found Items</span>
+          <strong id="lfStatFound">0</strong>
+        </div>
+        <div class="stat-card stat-alert">
+          <span>Pending Matches</span>
+          <strong id="lfStatMatching">0</strong>
+        </div>
+        <div class="stat-card stat-verified">
+          <span>Verified / Ready</span>
+          <strong id="lfStatVerified">0</strong>
+        </div>
+        <div class="stat-card stat-resolved">
+          <span>Resolved</span>
+          <strong id="lfStatResolved">0</strong>
+        </div>
+      </section>
+
+      <!-- Settings & Filters Layout -->
+      <section class="admin-layout">
+        <aside class="admin-sidecard">
+          <h2>Campus Collection Desk</h2>
+          <p class="sidecard-sub">Default location and verification rules provided to students when matches are verified.</p>
+          <form id="lfSettingsForm" class="lf-settings-form">
+            <label>
+              Default Collection Desk
+              <input id="lfDefaultLocation" type="text" placeholder="e.g. Main Security Office, Ground Floor" />
+            </label>
+            <label>
+              Collection Instructions
+              <textarea id="lfDefaultInstructions" rows="3" placeholder="e.g. Bring valid GNDEC Student ID card..."></textarea>
+            </label>
+            <button type="submit" class="admin-btn-save">Save Collection Rules</button>
+          </form>
+          <div id="lfSettingsMsg" class="lf-settings-msg"></div>
+        </aside>
+
+        <main>
+          <!-- Filters & Search Toolbar -->
+          <div class="lf-toolbar">
+            <div class="lf-search-wrap">
+              <input id="lfSearchInput" type="text" placeholder="Search by title, student name, email, location..." />
+            </div>
+            <div class="lf-filter-group">
+              <select id="lfFilterType" title="Filter by item type">
+                <option value="all">All Types</option>
+                <option value="lost">Lost Only</option>
+                <option value="found">Found Only</option>
+              </select>
+              <select id="lfFilterStatus" title="Filter by status">
+                <option value="all">All Statuses</option>
+                <option value="Reported">Reported</option>
+                <option value="Matching">Matching (Potential)</option>
+                <option value="Match Verified">Match Verified</option>
+                <option value="Ready for Collection">Ready for Collection</option>
+                <option value="Collected/Resolved">Collected / Resolved</option>
+                <option value="Rejected/Invalid">Rejected / Invalid</option>
+              </select>
+              <button id="lfRefreshBtn" type="button" class="admin-btn-refresh">🔄 Refresh</button>
+            </div>
+          </div>
+
+          <div id="lfAdminMessage" class="admin-message">Loading Lost &amp; Found reports...</div>
+          <div id="adminLfReportList" class="admin-lf-list">
+            <div class="admin-empty">No Lost &amp; Found reports match current filters.</div>
+          </div>
+        </main>
+      </section>
+    </div>
+
+    <!-- SECTION 3: Email OTP (SMTP) Setup -->
+    <div id="adminSectionEmailOtp" class="admin-section-pane" hidden>
+      <section class="admin-settings-card" style="max-width: 680px; margin: 24px auto;">
+        <h2>📧 Student Login Email OTP (SMTP) Setup</h2>
+        <p class="subcopy">Configure the Gmail / College SMTP account used to send 6-digit login verification OTPs directly to students' email inboxes.</p>
+        <form id="smtpSettingsForm" class="lf-settings-form" style="margin-top: 16px;">
+          <label>
+            Sender Gmail / College Email (SMTP_FROM)
+            <input id="smtpFromInput" type="email" placeholder="e.g. yourname@gmail.com" required />
+          </label>
+          <label>
+            16-Character Google App Password (SMTP_PASSWORD)
+            <input id="smtpPasswordInput" type="password" placeholder="Paste 16-character Google App Password" required />
+          </label>
+          <label>
+            SMTP Server Host
+            <input id="smtpHostInput" type="text" value="smtp.gmail.com" />
+          </label>
+          <label>
+            SMTP Port
+            <input id="smtpPortInput" type="number" value="587" />
+          </label>
+          <div style="display: flex; gap: 10px; margin-top: 12px;">
+            <button type="submit" class="admin-btn-save">Save Email Settings</button>
+            <button type="button" id="smtpTestBtn" class="admin-btn-refresh">Send Test OTP Email</button>
+          </div>
+        </form>
+        <div id="smtpSettingsMsg" class="lf-settings-msg" style="margin-top: 12px;"></div>
+      </section>
+    </div>
   </div>
 
-  <script src="{{ url_for('static', filename='admin.js') }}"></script>
+  <script src="{{ url_for('static', filename='admin.js') }}?v=20261005_2"></script>
 </body>
 </html>

@@ -1,3 +1,5 @@
+import json
+import os
 import re
 from io import BytesIO
 
@@ -6,13 +8,21 @@ import requests
 
 from scraper.resolver import classify_query, resolve_official_query
 from chatbot.translator import normalize_multilingual_text
+from chatbot.academic_mentor_engine import get_academic_chat_response
+from chatbot.speech_engine import (
+    clean_text_for_speech,
+    process_stream_buffer,
+    split_into_sentence_chunks,
+)
 
 try:
     from google import genai
+    from google.genai import types as genai_types
 except Exception:
     genai = None
+    genai_types = None
 
-from config import GEMINI_API_KEY
+from config import GEMINI_API_KEY, GNDEC_DEPARTMENT_LEADERSHIP, GNDEC_PRINCIPAL
 
 
 def normalize_chat_text(text: str) -> str:
@@ -31,11 +41,11 @@ def is_punjabi(lang: str) -> bool:
 
 
 def is_native_hindi(lang: str) -> bool:
-    return lang == "hi_native"
+    return lang in {"hi", "hi_native"}
 
 
 def is_native_punjabi(lang: str) -> bool:
-    return lang == "pa_native"
+    return lang in {"pa", "pa_native"}
 
 
 def base_lang(lang: str) -> str:
@@ -148,6 +158,48 @@ def how_are_you_reply(lang: str) -> str:
     return "I am doing well and I am here to help you. You can ask me anything about GNDEC."
 
 
+def is_voice_pause(query: str) -> bool:
+    text = normalize_chat_text(query)
+    phrases = ["pause the voice assistant", "pause voice assistant", "pause speech", "pause voice", "pause speaking", "pause audio", "pause"]
+    return any(text == p or p in text for p in phrases if len(p.split()) > 1 or text == "pause")
+
+
+def is_voice_resume(query: str) -> bool:
+    text = normalize_chat_text(query)
+    phrases = ["resume speaking", "resume the voice assistant", "resume voice assistant", "resume speech", "resume voice", "resume audio", "resume speaking from where you stopped"]
+    return any(p in text for p in phrases) or text == "resume"
+
+
+def is_voice_stop(query: str) -> bool:
+    text = normalize_chat_text(query)
+    phrases = ["stop speaking", "stop speaking immediately", "stop the voice assistant", "stop voice assistant", "stop speech", "stop audio", "stop voice"]
+    return any(p in text for p in phrases)
+
+
+def voice_pause_reply(lang: str) -> str:
+    if is_native_hindi(lang):
+        return "वॉइस असिस्टेंट को पॉज़ (pause) कर दिया गया है। आप जब चाहें फिर से शुरू करने के लिए कह सकते हैं।"
+    if is_native_punjabi(lang):
+        return "ਵਾਇਸ ਅਸਿਸਟੈਂਟ ਨੂੰ ਪੌਜ਼ (pause) ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ। ਤੁਸੀਂ ਜਦੋਂ ਚਾਹੋ ਮੁੜ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਕਹਿ ਸਕਦੇ ਹੋ।"
+    return "The voice assistant has been paused. You can resume playback at any time."
+
+
+def voice_resume_reply(lang: str) -> str:
+    if is_native_hindi(lang):
+        return "वॉइस असिस्टेंट फिर से शुरू (resume) कर दिया गया है। मैं आपकी और क्या मदद कर सकता हूँ?"
+    if is_native_punjabi(lang):
+        return "ਵਾਇਸ ਅਸਿਸਟੈਂਟ ਮੁੜ ਸ਼ੁਰੂ (resume) ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ। ਮੈਂ ਤੁਹਾਡੀ ਹੋਰ ਕੀ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ?"
+    return "Resuming voice playback. How can I assist you further?"
+
+
+def voice_stop_reply(lang: str) -> str:
+    if is_native_hindi(lang):
+        return "वॉइस असिस्टेंट बोलना तुरंत बंद (stop) कर दिया गया है। मैं अब शांत रहूँगा।"
+    if is_native_punjabi(lang):
+        return "ਵਾਇਸ ਅਸਿਸਟੈਂਟ ਬੋਲਣਾ ਤੁਰੰਤ ਬੰਦ (stop) ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ।"
+    return "Voice playback stopped immediately. I will remain silent. Please let me know if you need any further assistance."
+
+
 def build_meta(link: str, auto_open: bool = False):
     if not link:
         return None
@@ -169,88 +221,132 @@ def build_meta(link: str, auto_open: bool = False):
     }
 
 
-def extract_pdf_text(url: str, max_chars: int = 5000) -> str:
+PDF_TEXT_CACHE_PATH = os.path.join("data", "pdf_text_cache.json")
+
+
+def _load_pdf_cache() -> dict:
+    if os.path.exists(PDF_TEXT_CACHE_PATH):
+        try:
+            with open(PDF_TEXT_CACHE_PATH, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, dict):
+                    return data
+        except Exception:
+            pass
+    return {}
+
+
+def _save_pdf_cache(cache: dict):
+    try:
+        os.makedirs(os.path.dirname(PDF_TEXT_CACHE_PATH), exist_ok=True)
+        with open(PDF_TEXT_CACHE_PATH, "w", encoding="utf-8") as f:
+            json.dump(cache, f, indent=2, ensure_ascii=False)
+    except Exception as e:
+        print("PDF cache save error:", e)
+
+
+def extract_pdf_text(url: str, max_chars: int = 12000) -> str:
+    if not url:
+        return ""
+    cache = _load_pdf_cache()
+    if url in cache and cache[url].strip():
+        return cache[url][:max_chars]
+
     try:
         response = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
         response.raise_for_status()
 
         text = ""
-        with pdfplumber.open(BytesIO(response.content)) as pdf:
-            for page in pdf.pages[:6]:
-                text += "\n" + (page.extract_text() or "")
+        try:
+            with pdfplumber.open(BytesIO(response.content)) as pdf:
+                for page in pdf.pages[:6]:
+                    text += "\n" + (page.extract_text() or "")
+            text = re.sub(r"[ \t]+", " ", text).strip()
+        except Exception:
+            text = ""
 
-        text = re.sub(r"\s+", " ", text).strip()
+        # If PDF is a scanned image document (< 80 chars extracted), run Gemini Multimodal PDF OCR
+        if len(text.strip()) < 80 and genai and genai_types and GEMINI_API_KEY:
+            try:
+                client = genai.Client(api_key=GEMINI_API_KEY)
+                for ocr_model in ["gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.0-flash"]:
+                    try:
+                        ocr_resp = client.models.generate_content(
+                            model=ocr_model,
+                            contents=[
+                                genai_types.Part.from_bytes(data=response.content, mime_type="application/pdf"),
+                                "Extract all text, tables, dates, timings, subject codes, subject names, semester/branch info, and official instructions from this GNDEC PDF document accurately in clean Markdown format.",
+                            ],
+                        )
+                        ocr_text = getattr(ocr_resp, "text", None)
+                        if ocr_text and len(ocr_text.strip()) >= 50:
+                            text = ocr_text.strip()
+                            break
+                    except Exception as ocr_err:
+                        print(f"PDF OCR model {ocr_model} error:", ocr_err)
+                        continue
+            except Exception as outer_ocr_err:
+                print("Gemini PDF OCR error:", outer_ocr_err)
+
+        if text.strip():
+            cache[url] = text.strip()
+            _save_pdf_cache(cache)
+
         return text[:max_chars]
     except Exception as e:
         print("PDF extract error:", e)
         return ""
 
 
-def clean_context(context: str, query: str) -> str:
-    if not context:
+def clean_context(context: str, query: str = "") -> str:
+    if not context or not context.strip():
         return ""
 
-    query_lower = (query or "").lower()
     junk_words = [
-        "newsletter", "press release", "alumni", "cyber crime", "download app",
-        "vision mission", "mandatory disclosure", "balance sheets",
-        "statutory committees", "public corner", "skip to main content", "national student congress"
+        "newsletter", "press release", "download app", "alumni association login",
+        "vision mission statement", "mandatory disclosure pdf", "balance sheets archive",
+        "statutory committees list", "public corner link", "skip to main content",
+        "national student congress"
     ]
 
-    lines = re.split(r"[\n\r]+", context)
+    lines = [line.strip() for line in re.split(r"[\n\r]+", context) if line.strip()]
     filtered = []
-    query_type = classify_query(query)
-    detail_query = query_type == "department" and any(
-        term in query_lower for term in ["hod", "head of department", "faculty", "staff", "contact", "phone", "email", "lab", "laboratory"]
-    )
 
     for line in lines:
-        line = re.sub(r"\s+", " ", line).strip()
-        if not line:
-            continue
-
         lower = line.lower()
-
         if any(item in lower for item in junk_words):
             continue
-
-        if "admission" in query_lower and not any(key in lower for key in [
-            "admission", "eligibility", "criteria", "apply", "counselling",
-            "counseling", "program", "registration", "document", "brochure"
-        ]):
-            continue
-
-        if "hostel" in query_lower and not any(key in lower for key in [
-            "hostel", "warden", "mess", "room", "rules", "girls hostel", "boys hostel", "accommodation"
-        ]):
-            continue
-
-        if any(word in query_lower for word in ["exam", "datesheet", "examination"]) and not any(key in lower for key in [
-            "exam", "datesheet", "mst", "semester", "admit card", "examination"
-        ]):
-            continue
-
-        if any(word in query_lower for word in ["fee", "fees"]) and not any(key in lower for key in [
-            "fee", "fees", "payment", "scholarship", "tuition"
-        ]):
-            continue
-
-        if any(word in query_lower for word in ["branch", "branches", "courses", "programs", "streams"]) and not any(key in lower for key in [
-            "program", "course", "b.tech", "m.tech", "mba", "mca", "bca", "bba", "department"
-        ]):
-            continue
-
-        if not detail_query and len(line) < 20:
-            continue
-
         filtered.append(line)
 
-    cleaned = "\n".join(filtered).strip() if detail_query else " ".join(filtered).strip()
-    return cleaned[:2400]
+    if not filtered:
+        return ""
+
+    # Keep markdown format with linebreaks intact
+    cleaned = "\n".join(filtered).strip()
+    return cleaned[:14000]
+
 
 
 def extract_hod_info(context: str):
     lines = [re.sub(r"\s+", " ", line).strip() for line in re.split(r"[\n\r]+", context or "") if line.strip()]
+
+    # First check for structured official HOD record
+    for index, line in enumerate(lines):
+        if "head of department (hod)" in line.lower() or "head of department:" in line.lower():
+            m = re.search(r"head of department(?:\s*\(hod\))?[:\s*]+([^\n\r*]+)", line, re.IGNORECASE)
+            if m:
+                name = m.group(1).strip()
+                desig = "Professor & Head of Department"
+                email = None
+                phone = None
+                for nearby_line in lines[max(0, index - 2): min(len(lines), index + 8)]:
+                    if "designation" in nearby_line.lower():
+                        desig = nearby_line.split(":", 1)[-1].strip(" *")
+                    elif "email" in nearby_line.lower():
+                        email = nearby_line.split(":", 1)[-1].strip(" *")
+                    elif "phone" in nearby_line.lower():
+                        phone = nearby_line.split(":", 1)[-1].strip(" *")
+                return [item for item in [name, desig, f"Email: {email}" if email else None, f"Phone: {phone}" if phone else None] if item]
 
     for index, line in enumerate(lines):
         lower = line.lower()
@@ -330,6 +426,12 @@ def extract_principal_info(context: str):
         )
         if fallback_name:
             name = fallback_name.group(1).strip(" ,:-")
+
+    if not name or "randhir" in (name or "").lower():
+        name = GNDEC_PRINCIPAL["name"]
+        designation = GNDEC_PRINCIPAL["designation"]
+        email = GNDEC_PRINCIPAL["email"]
+        phone = GNDEC_PRINCIPAL["phone"]
 
     if not email:
         email_match = re.search(r"[A-Za-z0-9._%+-]+@gndec\.ac\.in", compact, re.IGNORECASE)
@@ -536,63 +638,88 @@ def build_timetable_fallback(context: str, lang: str) -> str:
 def infer_department_label(query: str) -> str:
     lower = (query or "").lower()
     if "cse" in lower or "computer science" in lower:
-        return "CSE Department"
+        return "Computer Science & Engineering (CSE)"
     if "ece" in lower or "electronics" in lower:
-        return "ECE Department"
-    if re.search(r"\bit\b", lower):
-        return "IT Department"
+        return "Electronics & Communication Engineering (ECE)"
+    if re.search(r"\bit\b", lower) or "information technology" in lower:
+        return "Information Technology (IT)"
     if re.search(r"\bee\b", lower) or "electrical" in lower:
-        return "EE Department"
+        return "Electrical Engineering (EE)"
     if "civil" in lower:
-        return "Civil Department"
-    if "mechanical" in lower:
-        return "Mechanical Department"
+        return "Civil Engineering (CE)"
+    if "mechanical" in lower or "mech" in lower:
+        return "Mechanical and Production Engineering (ME)"
+    if "applied science" in lower or "appsc" in lower:
+        return "Applied Sciences (APPSC)"
+    if "mba" in lower or "business" in lower or "management" in lower:
+        return "Department of Business Administration (MBA)"
+    if "mca" in lower or "computer applications" in lower or "bca" in lower:
+        return "Computer Applications (MCA/BCA)"
+    if "architecture" in lower or "arch" in lower:
+        return "GNDEC School of Architecture"
     return "Department"
 
 
 def build_hod_markdown(details, lang: str, department_label: str = "Department") -> str:
-    name, designation, email, phone = split_contact_fields(details)
+    if isinstance(details, dict):
+        name = details.get("hod_name") or details.get("name")
+        designation = details.get("designation")
+        email = details.get("email")
+        phone = details.get("phone")
+        portal = details.get("portal")
+        dept_name = details.get("dept_name") or department_label
+        programs = details.get("programs")
+    else:
+        name, designation, email, phone = split_contact_fields(details)
+        portal = None
+        dept_name = department_label
+        programs = None
 
     if is_native_hindi(lang):
-        title = f"## {department_label} HoD"
-        summary = f"{name or 'विभागाध्यक्ष'} GNDEC के आधिकारिक विभागीय पेज के अनुसार वर्तमान HoD जानकारी हैं।"
-        contact_heading = "### विभागीय संपर्क विवरण"
-        about_heading = "### संक्षिप्त सार"
-        summary_body = "यह जानकारी आधिकारिक विभागीय स्रोत पर आधारित है। नवीनतम पुष्टि के लिए नीचे दिया गया विभागीय लिंक भी देख सकते हैं।"
+        title = f"## {dept_name} - विभागाध्यक्ष (HOD)"
+        summary = f"GNDEC के आधिकारिक रिकॉर्ड के अनुसार {dept_name} के वर्तमान विभागाध्यक्ष (HOD) **{name}** हैं।"
+        contact_heading = "### आधिकारिक संपर्क और विभागीय विवरण"
+        about_heading = "### संक्षिप्त जानकारी"
+        summary_body = "यह जानकारी गुरु नानक देव इंजीनियरिंग कॉलेज (GNDEC) के आधिकारिक रिकॉर्ड से सत्यापित है।"
     elif is_native_punjabi(lang):
-        title = f"## {department_label} HoD"
-        summary = f"{name or 'ਵਿਭਾਗ ਮੁਖੀ'} GNDEC ਦੇ ਅਧਿਕਾਰਿਕ ਵਿਭਾਗੀ ਪੰਨੇ ਮੁਤਾਬਕ ਮੌਜੂਦਾ HoD ਜਾਣਕਾਰੀ ਹਨ।"
-        contact_heading = "### ਵਿਭਾਗੀ ਸੰਪਰਕ ਵੇਰਵਾ"
-        about_heading = "### ਛੋਟਾ ਸਾਰ"
-        summary_body = "ਇਹ ਜਾਣਕਾਰੀ ਅਧਿਕਾਰਿਕ ਵਿਭਾਗੀ ਸਰੋਤ 'ਤੇ ਆਧਾਰਿਤ ਹੈ। ਨਵੀਂ ਪੁਸ਼ਟੀ ਲਈ ਹੇਠਾਂ ਦਿੱਤਾ ਵਿਭਾਗੀ ਲਿੰਕ ਵੀ ਵੇਖ ਸਕਦੇ ਹੋ।"
+        title = f"## {dept_name} - ਵਿਭਾਗ ਮੁਖੀ (HOD)"
+        summary = f"GNDEC ਦੇ ਅਧਿਕਾਰਿਕ ਰਿਕਾਰਡ ਮੁਤਾਬਕ {dept_name} ਦੇ ਮੌਜੂਦਾ ਵਿਭਾਗ ਮੁਖੀ (HOD) **{name}** ਹਨ।"
+        contact_heading = "### ਅਧਿਕਾਰਿਕ ਸੰਪਰਕ ਅਤੇ ਵਿਭਾਗੀ ਵੇਰਵਾ"
+        about_heading = "### ਸੰਖੇਪ ਜਾਣਕਾਰੀ"
+        summary_body = "ਇਹ ਜਾਣਕਾਰੀ ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਇੰਜੀਨੀਅਰਿੰਗ ਕਾਲਜ (GNDEC) ਦੇ ਅਧਿਕਾਰਿਕ ਰਿਕਾਰਡ ਤੋਂ ਪ੍ਰਮਾਣਿਤ ਹੈ।"
     elif is_hindi(lang):
-        title = f"## {department_label} HoD"
-        summary = f"{name or 'Department HoD'} GNDEC ke official department page ke hisaab se current HoD information hai."
-        contact_heading = "### Department Contact Details"
-        about_heading = "### Quick Summary"
-        summary_body = "Yeh information official department source se li gayi hai. Latest confirmation ke liye neeche diya gaya department link bhi check kar sakte ho."
+        title = f"## {dept_name} - Head of Department (HOD)"
+        summary = f"GNDEC ke official record ke according {dept_name} ke current Head of Department (HOD) **{name}** hain."
+        contact_heading = "### Official Contact & Department Details"
+        about_heading = "### Verified Summary"
+        summary_body = "Yeh information Guru Nanak Dev Engineering College ke official department record se verified hai."
     elif is_punjabi(lang):
-        title = f"## {department_label} HoD"
-        summary = f"{name or 'Department HoD'} GNDEC de official department page mutabik current HoD information hai."
-        contact_heading = "### Department Contact Details"
-        about_heading = "### Quick Summary"
-        summary_body = "Eh information official department source ton lai gai hai. Latest confirmation layi thalle ditta department link vi check kar sakde ho."
+        title = f"## {dept_name} - Head of Department (HOD)"
+        summary = f"GNDEC de official record mutabik {dept_name} de current Head of Department (HOD) **{name}** han."
+        contact_heading = "### Official Contact & Department Details"
+        about_heading = "### Verified Summary"
+        summary_body = "Eh information Guru Nanak Dev Engineering College de official department record ton verified hai."
     else:
-        title = f"## {department_label} HoD"
-        summary = f"{name or 'The department HoD'} appears as the current HoD on the official GNDEC department page."
-        contact_heading = "### Department Contact Details"
-        about_heading = "### Quick Summary"
-        summary_body = "This information is based on the official department source. You can use the department link below for the latest confirmation."
+        title = f"## {dept_name} - Head of Department (HOD)"
+        summary = f"According to official Guru Nanak Dev Engineering College records, the Head of the Department (HOD) for {dept_name} is **{name}**."
+        contact_heading = "### Official Contact & Department Details"
+        about_heading = "### Verified Information"
+        summary_body = "This information is verified directly from official GNDEC institutional records."
 
     bullets = []
     if name:
-        bullets.append(f"- **HoD Name:** {name}")
+        bullets.append(f"- **Head of Department (HOD):** {name}")
     if designation:
         bullets.append(f"- **Designation:** {designation}")
     if email:
-        bullets.append(f"- **Email:** {email.replace('Email:', '').strip()}")
+        clean_email = email.replace("Email:", "").strip()
+        bullets.append(f"- **Email:** [{clean_email}](mailto:{clean_email})")
     if phone:
-        bullets.append(f"- **Phone:** {phone.replace('Phone:', '').strip()}")
+        bullets.append(f"- **Phone / Extension:** {phone.replace('Phone:', '').strip()}")
+    if portal:
+        bullets.append(f"- **Official Department Portal:** [{portal}]({portal})")
+    if programs:
+        bullets.append(f"- **Programs Offered:** {programs}")
 
     return "\n\n".join([
         title,
@@ -602,6 +729,47 @@ def build_hod_markdown(details, lang: str, department_label: str = "Department")
         about_heading,
         summary_body,
     ])
+
+
+def build_all_hods_markdown(lang: str) -> str:
+    if is_native_hindi(lang):
+        title = "## GNDEC विभागाध्यक्ष (HOD) एवं संस्थान नेतृत्व"
+        intro = "गुरु नानक देव इंजीनियरिंग कॉलेज (GNDEC), लुधियाना के विभागाध्यक्षों और संस्थान नेतृत्व की आधिकारिक सूची:"
+    elif is_native_punjabi(lang):
+        title = "## GNDEC ਵਿਭਾਗ ਮੁਖੀ (HOD) ਅਤੇ ਸੰਸਥਾ ਲੀਡਰਸ਼ਿਪ"
+        intro = "ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਇੰਜੀਨੀਅਰਿੰਗ ਕਾਲਜ (GNDEC), ਲੁਧਿਆਣਾ ਦੇ ਵਿਭਾਗ ਮੁਖੀਆਂ ਅਤੇ ਕਾਲਜ ਲੀਡਰਸ਼ਿਪ ਦੀ ਅਧਿਕਾਰਿਕ ਸੂਚੀ:"
+    elif is_hindi(lang):
+        title = "## GNDEC Ludhiana - Heads of Departments (HODs) & Leadership"
+        intro = "Guru Nanak Dev Engineering College ke various departments ke current Heads of Departments (HODs) aur Principal ki verified official list neeche di gayi hai:"
+    elif is_punjabi(lang):
+        title = "## GNDEC Ludhiana - Heads of Departments (HODs) & Leadership"
+        intro = "Guru Nanak Dev Engineering College de vakh-vakh departments de current Heads of Departments (HODs) te Principal di verified official list thalle ditti gayi hai:"
+    else:
+        title = "## GNDEC Ludhiana - Heads of Departments (HODs) & Leadership"
+        intro = "Here is the official directory of Heads of Departments (HODs) and institutional leadership at Guru Nanak Dev Engineering College, Ludhiana:"
+
+    principal_block = (
+        f"### Institutional Leadership\n"
+        f"- **Principal**: **{GNDEC_PRINCIPAL['name']}** ({GNDEC_PRINCIPAL['designation']})\n"
+        f"  - Phone: {GNDEC_PRINCIPAL['phone']} | Email: [{GNDEC_PRINCIPAL['email']}](mailto:{GNDEC_PRINCIPAL['email']})\n"
+        f"  - Official Desk: [{GNDEC_PRINCIPAL['desk_link']}]({GNDEC_PRINCIPAL['desk_link']})"
+    )
+
+    seen_depts = set()
+    hod_blocks = []
+    for code, info in GNDEC_DEPARTMENT_LEADERSHIP.items():
+        if info["dept_name"] in seen_depts:
+            continue
+        seen_depts.add(info["dept_name"])
+        hod_blocks.append(
+            f"- **{info['dept_name']} ({info['dept_code']})**\n"
+            f"  - **Head of Department (HOD):** **{info['hod_name']}** ({info['designation']})\n"
+            f"  - Email: [{info['email']}](mailto:{info['email']}) | Portal: [{info['portal']}]({info['portal']})"
+        )
+
+    hods_section = "### Heads of Departments (HODs)\n" + "\n\n".join(hod_blocks)
+
+    return f"{title}\n\n{intro}\n\n{principal_block}\n\n{hods_section}"
 
 
 def build_principal_markdown(details, lang: str) -> str:
@@ -1896,6 +2064,60 @@ def build_json_tag_fallback(json_tag: str, lang: str) -> str:
 
 
 def build_local_paragraph(query: str, context: str, lang: str, parsed=None) -> str:
+    # 1. If official extracted PDF content was scraped/OCR'd, return the detailed schedule/document directly
+    if context and "### OFFICIAL EXTRACTED PDF DOCUMENT CONTENT" in context:
+        parts = context.split("### OFFICIAL EXTRACTED PDF DOCUMENT CONTENT")
+        extracted_blocks = []
+        for part in parts[1:]:
+            doc_body = part.split("### LIVE")[0].split("### GNDEC")[0].strip()
+            # Strip leading URL header line if present
+            if doc_body.startswith("("):
+                newline_idx = doc_body.find("\n")
+                if newline_idx != -1:
+                    doc_body = doc_body[newline_idx + 1:].strip()
+            if doc_body:
+                extracted_blocks.append(doc_body)
+        if extracted_blocks:
+            combined_docs = "\n\n---\n\n".join(extracted_blocks[:2])
+            return (
+                f"Here are the official details retrieved directly from the GNDEC website:\n\n"
+                f"{combined_docs}\n\n"
+                f"*You can also open or download the official PDF notice directly using the button below.*"
+            )
+
+    # 2. If live matched website notices/links exist, present them clearly
+    if context and "### LIVE MATCHED OFFICIAL RESOURCES FROM GNDEC WEBSITE:" in context:
+        live_part = context.split("### LIVE MATCHED OFFICIAL RESOURCES FROM GNDEC WEBSITE:")[-1]
+        live_part = live_part.split("###")[0].strip()
+        if live_part:
+            return (
+                f"Here are the latest matching official notices and resources from the GNDEC website:\n\n"
+                f"{live_part}\n\n"
+                f"*Click the official link button below to open the document directly.*"
+            )
+
+    # 3. If official timetable weekly schedule is present in context, present it directly
+    if context and "### Official Weekly Class Schedule" in context:
+        schedule_part = context.split("### Official Weekly Class Schedule")[-1].strip()
+        header = "### Official Weekly Class Schedule" + schedule_part.split("### LIVE")[0].split("### GNDEC")[0].strip()
+        if is_native_hindi(lang):
+            return (
+                f"यहाँ विभाग के आधिकारिक टाइम-टेबल से निकाला गया आपका विस्तृत क्लास शेड्यूल है:\n\n"
+                f"{header}\n\n"
+                f"*आप नीचे दिए गए बटन पर क्लिक करके अपना सटीक टाइम-टेबल सीधे खोल सकते हैं।*"
+            )
+        if is_native_punjabi(lang):
+            return (
+                f"ਇੱਥੇ ਵਿਭਾਗ ਦੇ ਅਧਿਕਾਰਿਕ ਟਾਈਮ ਟੇਬਲ ਤੋਂ ਕੱਢਿਆ ਗਿਆ ਤੁਹਾਡਾ ਵਿਸਥਾਰਪੂਰਵਕ ਕਲਾਸ ਸ਼ਡਿਊਲ ਹੈ:\n\n"
+                f"{header}\n\n"
+                f"*ਤੁਸੀਂ ਹੇਠਾਂ ਦਿੱਤੇ ਬਟਨ 'ਤੇ ਕਲਿੱਕ ਕਰਕੇ ਆਪਣਾ ਸਹੀ ਟਾਈਮ ਟੇਬਲ ਸਿੱਧਾ ਖੋਲ੍ਹ ਸਕਦੇ ਹੋ।*"
+            )
+        return (
+            f"Here is the official schedule extracted directly from the department timetable:\n\n"
+            f"{header}\n\n"
+            f"*You can also open the exact timetable table directly using the button below.*"
+        )
+
     query_type = classify_query(query)
     cleaned = clean_context(context, query)
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
@@ -2063,10 +2285,45 @@ def build_local_paragraph(query: str, context: str, lang: str, parsed=None) -> s
         if timetable_answer:
             return timetable_answer
 
-    if query_type == "department" and any(term in query.lower() for term in ["hod", "head of department", "department head"]):
+    is_hod_query = any(term in query_lower for term in [
+        "hod", "head of department", "department head", "head of the department",
+        "h.o.d", "vibhag pramukh", "vibhagadhyaksh", "hods"
+    ])
+    if is_hod_query:
+        dept_code = (parsed or {}).get("department")
+        if not dept_code:
+            lower = query_lower
+            if "cse" in lower or "computer science" in lower:
+                dept_code = "CSE"
+            elif "ece" in lower or "electronics" in lower:
+                dept_code = "ECE"
+            elif re.search(r"\bit\b", lower) or "information technology" in lower:
+                dept_code = "IT"
+            elif re.search(r"\bee\b", lower) or "electrical" in lower:
+                dept_code = "EE"
+            elif "civil" in lower or re.search(r"\bce\b", lower):
+                dept_code = "CIVIL"
+            elif "mechanical" in lower or "mech" in lower or re.search(r"\bme\b", lower):
+                dept_code = "MECHANICAL"
+            elif "applied" in lower or "appsc" in lower:
+                dept_code = "APPSC"
+            elif "mba" in lower or "business" in lower or "management" in lower:
+                dept_code = "MBA"
+            elif "mca" in lower or "bca" in lower or "computer applications" in lower:
+                dept_code = "MCA"
+            elif "architecture" in lower or "arch" in lower:
+                dept_code = "ARCH"
+
+        if dept_code and dept_code in GNDEC_DEPARTMENT_LEADERSHIP:
+            leader = GNDEC_DEPARTMENT_LEADERSHIP[dept_code]
+            return build_hod_markdown(leader, lang, department_label=leader["dept_name"])
+
         hod_info = extract_hod_info(context)
         if hod_info:
             return build_hod_markdown(hod_info, lang, department_label=infer_department_label(query))
+
+        return build_all_hods_markdown(lang)
+
 
     if query_type == "department" and any(term in query.lower() for term in ["faculty", "staff"]):
         faculty_entries = extract_faculty_entries(context)
@@ -2130,7 +2387,85 @@ def build_local_paragraph(query: str, context: str, lang: str, parsed=None) -> s
     return "I found the most relevant official GNDEC resource for your question. You can open the link below to check the latest and complete details directly."
 
 
-def ask_gemini(query: str, context: str, lang: str):
+GEMINI_CANDIDATE_MODELS = [
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+    "gemini-1.5-flash",
+]
+
+
+def fix_markdown_links(text: str, direct_link: str) -> str:
+    if not text or not direct_link:
+        return text
+    # Avoid replacing if direct_link is itself the generic homepage
+    if direct_link.rstrip("/").lower() in {"https://gndec.ac.in", "https://www.gndec.ac.in", "http://gndec.ac.in", "http://www.gndec.ac.in"}:
+        return text
+    # Replace markdown links pointing to generic gndec.ac.in or www.gndec.ac.in with direct_link
+    pattern = r"\[([^\]]+)\]\((?:https?://(?:www\.)?gndec\.ac\.in/?)\)"
+    fixed = re.sub(pattern, rf"[\1]({direct_link})", text)
+    # If direct_link is a specific class timetable (groups_days or contains table anchor), replace any accidental teachers_days links
+    if "groups_days" in direct_link or "#table_" in direct_link:
+        fixed = re.sub(r"\[([^\]]+)\]\(https?://[^\s)]*teachers_days[^\s)]*\)", rf"[\1]({direct_link})", fixed, flags=re.IGNORECASE)
+    return fixed
+
+
+def build_gemini_prompt(query: str, context: str, lang: str, history: list = None, link: str = None) -> str:
+    lang_instruction = {
+        "en": "Answer in fluent, articulate, polite, student-friendly English with natural conversational phrasing.",
+        "hi": "Answer in natural, polite Hindi using Devanagari script (हिन्दी). If the student asked in Hinglish (Roman Hindi), you may answer in clean Hindi or natural conversational Hinglish matching their tone.",
+        "hi_native": "CRITICAL LANGUAGE REQUIREMENT: The student asked in Hindi (Devanagari script). You MUST answer strictly and entirely in clean, polite Hindi using Devanagari script (हिन्दी). Do NOT answer in Punjabi or English under any circumstances.",
+        "pa": "Answer in natural, polite Punjabi using Gurmukhi script (ਪੰਜਾਬੀ). If the student asked in Roman Punjabi (Pinglish), you may answer in clean Punjabi matching their tone. NEVER reply in Hindi.",
+        "pa_native": "CRITICAL LANGUAGE REQUIREMENT: The student asked in Punjabi (Gurmukhi script). You MUST answer strictly and entirely in authentic, polite Punjabi using Gurmukhi script (ਪੰਜਾਬੀ / ਗੁਰਮੁਖੀ ਲਿਪੀ). NEVER respond in Hindi or Devanagari script under any circumstances.",
+    }.get(lang, "Answer in fluent, polite, student-friendly English.")
+
+    history_block = ""
+    if history:
+        turns = []
+        for turn in history[-4:]:
+            role = "Student" if turn.get("role") == "user" else "Assistant"
+            msg = turn.get("text") or turn.get("content") or ""
+            if msg:
+                turns.append(f"{role}: {msg}")
+        if turns:
+            history_block = "Recent conversation context:\n" + "\n".join(turns) + "\n\n"
+
+    link_instruction = ""
+    if link and link.rstrip("/").lower() not in {"https://gndec.ac.in", "https://www.gndec.ac.in"}:
+        link_instruction = f"""
+Direct Official Resource Link: {link}
+
+CRITICAL LINKING & URL INTEGRITY RULES:
+- If you include any Markdown hyperlink (such as [Official Timetable]({link}) or [View Schedule]({link})) or tell the student to view the portal, you MUST use ONLY the exact Direct Official Resource Link provided above: {link}.
+- NEVER link to the generic college homepage "https://gndec.ac.in", "https://www.gndec.ac.in", or "https://gndec.ac.in/" unless that is the exact link provided.
+- If this is a student class timetable request, NEVER link to teacher timetables (teachers_days). Link ONLY to: {link}.
+- If weekly schedule slots or timetable details are present in the context, present them clearly by day and time slot with course name and room/lab numbers.
+"""
+
+    prompt = f"""You are the official Guru Nanak Dev Engineering College (GNDEC), Ludhiana Voice-Enabled AI Helpdesk Assistant.
+
+User Query:
+{query}
+
+{history_block}Official GNDEC Institutional Context:
+{context}
+{link_instruction}
+Core Capabilities & Spoken Delivery Requirements:
+- {lang_instruction}
+- Speech Robustness: The student's query may come from voice speech recognition with spoken variations, minor grammatical slips, missing auxiliary verbs, or phonetic transcription errors (for example: "What timing college library open?", "hostal room AC hai kya", "give me fees", "datesheet aayi kya"). Intelligently interpret what the student is asking and answer accurately and gracefully without remarking on their phrasing or grammar.
+- Conversational Memory: Understand follow-up questions effectively by referencing recent conversation context (e.g., if the user previously asked about hostel and now asks "room me AC hai kya" or "fees kitni hai", answer directly in that context).
+- Natural Spoken Delivery: Generate a complete, conversational, and informative answer with proper sentence structure, natural intonation, and correct pronunciation. Never sound robotic, mechanically generated, or abruptly cut off mid-thought.
+- Institutional Grounding: Ground your entire response strictly in the official GNDEC context provided. Do NOT hallucinate non-existent phone numbers, fees, or policies.
+- Department Leadership & Principal Grounding: Always prioritize the verified Head of Department (HOD) or Principal record explicitly provided in the official context above. State the verified name, designation, email, phone, and department portal accurately. Do not confuse other faculty members or past HODs with the current Head of Department.
+- Formatting Guidelines:
+  * Start with a direct, warm introductory summary sentence addressing the student's question.
+  * Use clear headings (`###`) and bullet points (`-`) where helpful to organize details (hostels, rooms, mess, library hours, fees, faculty, etc.).
+  * If the query is about timetables, summarize the class slots by day and inform the student that the link below opens their exact section directly.
+  * Conclude with a helpful remark welcoming further questions or directing them to the department or official portal.
+"""
+    return prompt.strip()
+
+
+def ask_gemini(query: str, context: str, lang: str, history: list = None, link: str = None):
     if not genai or not GEMINI_API_KEY:
         print("Gemini SDK or API key missing")
         return None
@@ -2142,52 +2477,62 @@ def ask_gemini(query: str, context: str, lang: str):
 
     try:
         client = genai.Client(api_key=GEMINI_API_KEY)
+        prompt = build_gemini_prompt(query, context, lang, history=history, link=link)
 
-        lang_instruction = {
-            "en": "Answer in English.",
-            "hi": "Answer in natural Hinglish or simple Roman Hindi.",
-            "hi_native": "Answer in proper Hindi using Devanagari script.",
-            "pa": "Answer in natural Roman Punjabi when appropriate.",
-            "pa_native": "Answer in proper Punjabi using Gurmukhi script.",
-        }.get(lang, "Answer in English.")
+        for model_name in GEMINI_CANDIDATE_MODELS:
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                )
+                text = getattr(response, "text", None)
+                if text and text.strip():
+                    lines = [line.rstrip() for line in text.strip().splitlines()]
+                    return "\n".join(lines).strip()
+            except Exception as model_err:
+                print(f"Gemini model {model_name} failed: {model_err}")
+                continue
 
-        prompt = f"""
-You are GNDEC Helpdesk AI.
-
-User question:
-{query}
-
-Official context:
-{context}
-
-Instructions:
-- {lang_instruction}
-- Understand the user's exact question first.
-- Use only the official context provided.
-- Keep the answer student-friendly and conversational.
-- Prefer a Google AI style response: one short summary sentence, then 1 or 2 compact markdown headings with bullet points when useful.
-- Use markdown `##` and `###` headings plus `-` bullets when the answer contains contact details, timetable details, faculty details, or steps.
-- If the question is simple, a short clean paragraph is also fine.
-- If the user asked for a timetable, mention that the linked official resource is the direct or closest class timetable page.
-- If details are incomplete, clearly say that the official link below has the latest complete information.
-- Do not invent facts.
-"""
-
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=prompt,
-        )
-
-        text = getattr(response, "text", None)
-        if text and text.strip():
-            lines = [line.rstrip() for line in text.strip().splitlines()]
-            return "\n".join(lines).strip()
-
-        print("Empty Gemini response")
+        print("All candidate Gemini models failed or returned empty response")
         return None
     except Exception as e:
         print("Gemini error:", e)
         return None
+
+
+def ask_gemini_stream(query: str, context: str, lang: str, history: list = None, link: str = None):
+    if not genai or not GEMINI_API_KEY:
+        return None
+
+    context = clean_context(context, query)
+    if not context.strip():
+        return None
+
+    try:
+        client = genai.Client(api_key=GEMINI_API_KEY)
+        prompt = build_gemini_prompt(query, context, lang, history=history, link=link)
+
+        for model_name in GEMINI_CANDIDATE_MODELS:
+            try:
+                response_stream = client.models.generate_content_stream(
+                    model=model_name,
+                    contents=prompt,
+                )
+                has_yielded = False
+                for chunk in response_stream:
+                    text = getattr(chunk, "text", None)
+                    if text:
+                        has_yielded = True
+                        yield text
+                if has_yielded:
+                    return
+            except Exception as stream_err:
+                print(f"Gemini stream model {model_name} failed: {stream_err}")
+                continue
+    except Exception as e:
+        print("Gemini stream error:", e)
+        return
+
 
 
 def generate_response(parsed):
@@ -2223,16 +2568,130 @@ def generate_response(parsed):
                 "meta": None,
             }
 
+        # Check for Student Verified Academic Records query
+        user = parsed.get("user") or {}
+        q_lower = query.lower()
+
+        personal_acad_pattern = re.compile(
+            r'\b(?:my|i|me)\b.*?\b(?:sgpa|cgpa|marks|marksheet|result|results|grade|grades|gpa|credits|score|scores|performance|dmc)\b'
+            r'|\b(?:sgpa|cgpa|marks|marksheet|result|results|grade|grades|gpa|credits|score|scores|performance|dmc)\b.*?\b(?:my|i|me)\b'
+            r'|\b(?:show|view|check|tell me)\b.*?\b(?:my|personal)\b.*?\b(?:result|results|marks|marksheet|sgpa|cgpa)\b',
+            re.IGNORECASE
+        )
+        is_personal_acad = bool(personal_acad_pattern.search(query)) or any(
+            k in q_lower for k in ["my sgpa", "my cgpa", "my marksheet", "my marks", "my performance", "my result", "my grade"]
+        )
+
+        if user.get("role") == "student" and user.get("email"):
+            acad_reply = get_academic_chat_response(user.get("email"), query)
+            if acad_reply:
+                return {"reply": acad_reply, "type": "text", "meta": None}
+            elif is_personal_acad:
+                fallback_acad = (
+                    "I checked your recorded academic documents, but could not find that specific record. "
+                    "Please check your **Academic Records & Insights** tab to verify which semester marksheets or DMCs are uploaded."
+                )
+                return {"reply": fallback_acad, "type": "text", "meta": None}
+        elif is_personal_acad:
+            guest_notice = (
+                "🎓 **Student Portal Account Required**\n\n"
+                "You are currently in **Guest Mode**. Personal semester grades, SGPA, CGPA, and uploaded marksheets are private and accessible only to verified student accounts.\n\n"
+                "**To view your academic records:**\n"
+                "1. Click the **Student** tab in the top navigation bar.\n"
+                "2. Sign in with your official GNDEC email (e.g. `student.demo@gndec.ac.in`).\n"
+                "3. Once signed in, you can view your **Semester-wise Academic Analysis** dashboard or ask me directly about your SGPA, CGPA, and subject marks!"
+            )
+            return {"reply": guest_notice, "type": "text", "meta": None}
+
+        q_lower = query.lower()
+        if any(k in q_lower for k in ["academic records", "academic mentor", "career mentor", "marksheet ocr", "academic insights", "my documents"]):
+            mentor_text = (
+                "🎓 **Academic Records & Insights** is available in your student sidebar!\n\n"
+                "• **3-Folder Document Locker:** Results & Marksheets, DMC (Detailed Marks Certificate), and Other Documents.\n"
+                "• **Dual OCR System:** Extract subject marks from Results, and SGPA/CGPA/Credits from DMCs.\n"
+                "• **Academic Performance Tracking:** View semester SGPA progression, subject comparisons, and key strengths.\n"
+                "• **AI Helpdesk Q&A:** Ask me anytime about your marks, semester SGPA, CGPA, credits, or highest-scoring subjects!"
+            )
+            return {"reply": mentor_text, "type": "text", "meta": None}
+
+        if is_voice_pause(query):
+            reply = voice_pause_reply(lang)
+            return {
+                "reply": reply,
+                "type": "text",
+                "meta": None,
+                "speech_text": clean_text_for_speech(reply),
+                "speech_lang": base_lang(lang),
+            }
+
+        if is_voice_resume(query):
+            reply = voice_resume_reply(lang)
+            return {
+                "reply": reply,
+                "type": "text",
+                "meta": None,
+                "speech_text": clean_text_for_speech(reply),
+                "speech_lang": base_lang(lang),
+            }
+
+        if is_voice_stop(query):
+            reply = voice_stop_reply(lang)
+            return {
+                "reply": reply,
+                "type": "text",
+                "meta": None,
+                "speech_text": clean_text_for_speech(reply),
+                "speech_lang": base_lang(lang),
+            }
+
+        if parsed.get("is_ambiguous") and parsed.get("clarification_message"):
+            reply = parsed["clarification_message"]
+            suggestions = parsed.get("clarification_suggestions") or []
+            meta = {
+                "link": None,
+                "label": "Suggested Options",
+                "suggestions": suggestions,
+                "auto_open": False,
+            }
+            return {
+                "reply": reply,
+                "type": "text",
+                "meta": meta,
+                "speech_text": clean_text_for_speech(reply),
+                "speech_lang": lang,
+            }
+
         resolved = resolve_official_query(parsed)
         link = resolved.get("link")
         context = resolved.get("context", "")
         exact = resolved.get("exact", "")
         auto_open = resolved.get("auto_open", False)
+        top_pdf_links = resolved.get("top_pdf_links") or []
 
+        if resolved.get("reply"):
+            return {
+                "reply": resolved["reply"],
+                "type": "text",
+                "meta": build_meta(link, auto_open=auto_open),
+                "speech_text": clean_text_for_speech(resolved["reply"]),
+                "speech_lang": lang,
+            }
+
+        pdf_urls_to_extract = []
         if link and ".pdf" in link.lower():
-            pdf_text = extract_pdf_text(link)
+            pdf_urls_to_extract.append(link)
+        for u in top_pdf_links:
+            if u not in pdf_urls_to_extract and len(pdf_urls_to_extract) < 2:
+                pdf_urls_to_extract.append(u)
+
+        pdf_blocks = []
+        for pdf_url in pdf_urls_to_extract:
+            pdf_text = extract_pdf_text(pdf_url)
             if pdf_text.strip():
-                context = (context + "\n\n" + pdf_text).strip()
+                pdf_blocks.append(f"### OFFICIAL EXTRACTED PDF DOCUMENT CONTENT ({pdf_url}):\n{pdf_text.strip()}")
+
+        if pdf_blocks:
+            context = ("\n\n".join(pdf_blocks) + "\n\n" + context).strip()
 
         if exact.strip():
             context = (exact + "\n\n" + context).strip()
@@ -2241,9 +2700,13 @@ def generate_response(parsed):
         print("CONTEXT LENGTH:", len(context))
         print("CONTEXT PREVIEW:", safe_debug_text(context[:800]))
 
-        ai_answer = ask_gemini(query, context, lang)
+        history = parsed.get("history") or []
+        ai_answer = ask_gemini(query, context, lang, history=history, link=link)
         if not ai_answer:
             ai_answer = build_local_paragraph(query, context, lang, parsed=parsed)
+
+        if link:
+            ai_answer = fix_markdown_links(ai_answer, link)
 
         return {
             "reply": ai_answer,
@@ -2257,3 +2720,263 @@ def generate_response(parsed):
             "type": "text",
             "meta": None,
         }
+
+
+def generate_response_stream(parsed):
+    """
+    Yields dictionary events for real-time SSE streaming to the client.
+    Enables immediate speech generation on chunk 1.
+    """
+    query = parsed.get("original") or parsed.get("raw", "").strip()
+    lang = parsed.get("response_language") or parsed.get("language", "en")
+
+    if is_greeting(query):
+        reply = greeting(lang)
+        yield {"type": "meta", "meta": None, "lang": lang}
+        yield {"type": "token", "text": reply}
+        yield {"type": "chunk", "text": reply, "sentence": clean_text_for_speech(reply), "lang": lang, "index": 0}
+        yield {"type": "done", "full_text": reply, "meta": None, "lang": lang}
+        return
+
+    if is_how_are_you(query):
+        reply = how_are_you_reply(lang)
+        yield {"type": "meta", "meta": None, "lang": lang}
+        yield {"type": "token", "text": reply}
+        yield {"type": "chunk", "text": reply, "sentence": clean_text_for_speech(reply), "lang": lang, "index": 0}
+        yield {"type": "done", "full_text": reply, "meta": None, "lang": lang}
+        return
+
+    if is_thanks(query):
+        reply = thanks_reply(lang)
+        yield {"type": "meta", "meta": None, "lang": lang}
+        yield {"type": "token", "text": reply}
+        yield {"type": "chunk", "text": reply, "sentence": clean_text_for_speech(reply), "lang": lang, "index": 0}
+        yield {"type": "done", "full_text": reply, "meta": None, "lang": lang}
+        return
+
+    if is_goodbye(query):
+        reply = goodbye(lang)
+        yield {"type": "meta", "meta": None, "lang": lang}
+        yield {"type": "token", "text": reply}
+        yield {"type": "chunk", "text": reply, "sentence": clean_text_for_speech(reply), "lang": lang, "index": 0}
+        yield {"type": "done", "full_text": reply, "meta": None, "lang": lang}
+        return
+
+    # Check for Student Verified Academic Records stream query
+    user = parsed.get("user") or {}
+    q_lower = query.lower()
+
+    personal_acad_pattern = re.compile(
+        r'\b(?:my|i|me)\b.*?\b(?:sgpa|cgpa|marks|marksheet|result|results|grade|grades|gpa|credits|score|scores|performance|dmc)\b'
+        r'|\b(?:sgpa|cgpa|marks|marksheet|result|results|grade|grades|gpa|credits|score|scores|performance|dmc)\b.*?\b(?:my|i|me)\b'
+        r'|\b(?:show|view|check|tell me)\b.*?\b(?:my|personal)\b.*?\b(?:result|results|marks|marksheet|sgpa|cgpa)\b',
+        re.IGNORECASE
+    )
+    is_personal_acad = bool(personal_acad_pattern.search(query)) or any(
+        k in q_lower for k in ["my sgpa", "my cgpa", "my marksheet", "my marks", "my performance", "my result", "my grade"]
+    )
+
+    if user.get("role") == "student" and user.get("email"):
+        acad_reply = get_academic_chat_response(user.get("email"), query)
+        if acad_reply:
+            yield {"type": "meta", "meta": None, "lang": lang}
+            yield {"type": "token", "text": acad_reply}
+            yield {"type": "chunk", "text": acad_reply, "sentence": clean_text_for_speech(acad_reply), "lang": lang, "index": 0}
+            yield {"type": "done", "full_text": acad_reply, "meta": None, "lang": lang}
+            return
+        elif is_personal_acad:
+            fallback_acad = (
+                "I checked your recorded academic documents, but could not find that specific record. "
+                "Please check your **Academic Records & Insights** tab to verify which semester marksheets or DMCs are uploaded."
+            )
+            yield {"type": "meta", "meta": None, "lang": lang}
+            yield {"type": "token", "text": fallback_acad}
+            yield {"type": "chunk", "text": fallback_acad, "sentence": clean_text_for_speech(fallback_acad), "lang": lang, "index": 0}
+            yield {"type": "done", "full_text": fallback_acad, "meta": None, "lang": lang}
+            return
+    elif is_personal_acad:
+        guest_notice = (
+            "🎓 **Student Portal Account Required**\n\n"
+            "You are currently in **Guest Mode**. Personal semester grades, SGPA, CGPA, and uploaded marksheets are private and accessible only to verified student accounts.\n\n"
+            "**To view your academic records:**\n"
+            "1. Click the **Student** tab in the top navigation bar.\n"
+            "2. Sign in with your official GNDEC email (e.g. `student.demo@gndec.ac.in`).\n"
+            "3. Once signed in, you can view your **Semester-wise Academic Analysis** dashboard or ask me directly about your SGPA, CGPA, and subject marks!"
+        )
+        yield {"type": "meta", "meta": None, "lang": lang}
+        yield {"type": "token", "text": guest_notice}
+        yield {"type": "chunk", "text": guest_notice, "sentence": clean_text_for_speech(guest_notice), "lang": lang, "index": 0}
+        yield {"type": "done", "full_text": guest_notice, "meta": None, "lang": lang}
+        return
+
+    q_lower = query.lower()
+    if any(k in q_lower for k in ["academic records", "academic mentor", "career mentor", "marksheet ocr", "academic insights", "my documents"]):
+        mentor_text = (
+            "🎓 **Academic Records & Insights** is available in your student sidebar!\n\n"
+            "• **3-Folder Document Locker:** Results & Marksheets, DMC (Detailed Marks Certificate), and Other Documents.\n"
+            "• **Dual OCR System:** Extract subject marks from Results, and SGPA/CGPA/Credits from DMCs.\n"
+            "• **Academic Performance Tracking:** View semester SGPA progression, subject comparisons, and key strengths.\n"
+            "• **AI Helpdesk Q&A:** Ask me anytime about your marks, semester SGPA, CGPA, credits, or highest-scoring subjects!"
+        )
+        yield {"type": "meta", "meta": None, "lang": lang}
+        yield {"type": "token", "text": mentor_text}
+        yield {"type": "chunk", "text": mentor_text, "sentence": clean_text_for_speech(mentor_text), "lang": lang, "index": 0}
+        yield {"type": "done", "full_text": mentor_text, "meta": None, "lang": lang}
+        return
+
+    if is_voice_pause(query):
+        reply = voice_pause_reply(lang)
+        yield {"type": "meta", "meta": None, "lang": lang}
+        yield {"type": "token", "text": reply}
+        yield {"type": "chunk", "text": reply, "sentence": clean_text_for_speech(reply), "lang": lang, "index": 0}
+        yield {"type": "done", "full_text": reply, "meta": None, "lang": lang}
+        return
+
+    if is_voice_resume(query):
+        reply = voice_resume_reply(lang)
+        yield {"type": "meta", "meta": None, "lang": lang}
+        yield {"type": "token", "text": reply}
+        yield {"type": "chunk", "text": reply, "sentence": clean_text_for_speech(reply), "lang": lang, "index": 0}
+        yield {"type": "done", "full_text": reply, "meta": None, "lang": lang}
+        return
+
+    if is_voice_stop(query):
+        reply = voice_stop_reply(lang)
+        yield {"type": "meta", "meta": None, "lang": lang}
+        yield {"type": "token", "text": reply}
+        yield {"type": "chunk", "text": reply, "sentence": clean_text_for_speech(reply), "lang": lang, "index": 0}
+        yield {"type": "done", "full_text": reply, "meta": None, "lang": lang}
+        return
+
+    if parsed.get("is_ambiguous") and parsed.get("clarification_message"):
+        reply = parsed["clarification_message"]
+        suggestions = parsed.get("clarification_suggestions") or []
+        meta = {
+            "link": None,
+            "label": "Suggested Options",
+            "suggestions": suggestions,
+            "auto_open": False,
+        }
+        yield {"type": "meta", "meta": meta, "lang": lang}
+        yield {"type": "token", "text": reply}
+        yield {"type": "chunk", "text": reply, "sentence": clean_text_for_speech(reply), "lang": lang, "index": 0}
+        yield {"type": "done", "full_text": reply, "meta": meta, "lang": lang}
+        return
+
+    try:
+        resolved = resolve_official_query(parsed)
+        link = resolved.get("link")
+        context = resolved.get("context", "")
+        exact = resolved.get("exact", "")
+        auto_open = resolved.get("auto_open", False)
+        top_pdf_links = resolved.get("top_pdf_links") or []
+
+        if resolved.get("reply"):
+            reply = resolved["reply"]
+            meta = build_meta(link, auto_open=auto_open)
+            yield {"type": "meta", "meta": meta, "lang": lang}
+            yield {"type": "token", "text": reply}
+            yield {"type": "chunk", "text": reply, "sentence": clean_text_for_speech(reply), "lang": lang, "index": 0}
+            yield {"type": "done", "full_text": reply, "meta": meta, "lang": lang}
+            return
+
+        pdf_urls_to_extract = []
+        if link and ".pdf" in link.lower():
+            pdf_urls_to_extract.append(link)
+        for u in top_pdf_links:
+            if u not in pdf_urls_to_extract and len(pdf_urls_to_extract) < 2:
+                pdf_urls_to_extract.append(u)
+
+        pdf_blocks = []
+        for pdf_url in pdf_urls_to_extract:
+            pdf_text = extract_pdf_text(pdf_url)
+            if pdf_text.strip():
+                pdf_blocks.append(f"### OFFICIAL EXTRACTED PDF DOCUMENT CONTENT ({pdf_url}):\n{pdf_text.strip()}")
+
+        if pdf_blocks:
+            context = ("\n\n".join(pdf_blocks) + "\n\n" + context).strip()
+
+        if exact.strip():
+            context = (exact + "\n\n" + context).strip()
+
+        meta = build_meta(link, auto_open=auto_open)
+        # Yield metadata first so the browser can display links/PDF buttons right away
+        yield {"type": "meta", "meta": meta, "lang": lang}
+
+        streamed_successfully = False
+        full_text = ""
+        sentence_buffer = ""
+        sentence_index = 0
+
+        history = parsed.get("history") or []
+        try:
+            token_gen = ask_gemini_stream(query, context, lang, history=history, link=link)
+            if token_gen:
+                for token in token_gen:
+                    if not token:
+                        continue
+                    streamed_successfully = True
+                    full_text += token
+                    sentence_buffer += token
+
+                    # Progressive text token
+                    yield {"type": "token", "text": token}
+
+                    sentences, sentence_buffer = process_stream_buffer(sentence_buffer, is_last=False)
+                    for s in sentences:
+                        clean_s = clean_text_for_speech(s)
+                        if clean_s:
+                            yield {
+                                "type": "chunk",
+                                "text": s,
+                                "sentence": clean_s,
+                                "lang": lang,
+                                "index": sentence_index,
+                            }
+                            sentence_index += 1
+
+                if sentence_buffer.strip():
+                    final_sents, _ = process_stream_buffer(sentence_buffer, is_last=True)
+                    for s in final_sents:
+                        clean_s = clean_text_for_speech(s)
+                        if clean_s:
+                            yield {
+                                "type": "chunk",
+                                "text": s,
+                                "sentence": clean_s,
+                                "lang": lang,
+                                "index": sentence_index,
+                            }
+                            sentence_index += 1
+        except Exception as e:
+            print("Gemini stream error:", e)
+            streamed_successfully = False
+
+        if streamed_successfully and full_text.strip():
+            final_text = fix_markdown_links(full_text.strip(), link) if link else full_text.strip()
+            yield {"type": "done", "full_text": final_text, "meta": meta, "lang": lang}
+            return
+
+        # Fallback to local paragraph
+        local_ans = build_local_paragraph(query, context, lang, parsed=parsed)
+        if link:
+            local_ans = fix_markdown_links(local_ans, link)
+        yield {"type": "token", "text": local_ans}
+        sentences = split_into_sentence_chunks(local_ans)
+        for idx, s in enumerate(sentences):
+            clean_s = clean_text_for_speech(s)
+            if clean_s:
+                yield {
+                    "type": "chunk",
+                    "text": s,
+                    "sentence": clean_s,
+                    "lang": lang,
+                    "index": idx,
+                }
+        yield {"type": "done", "full_text": local_ans, "meta": meta, "lang": lang}
+
+    except Exception as e:
+        print("generate_response_stream error:", e)
+        err_msg = "Something went wrong. Please try again."
+        yield {"type": "chunk", "text": err_msg, "sentence": err_msg, "lang": "en", "index": 0}
+        yield {"type": "done", "full_text": err_msg, "meta": None, "lang": "en"}
